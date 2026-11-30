@@ -1,82 +1,92 @@
-﻿@model Invoice
+@model Invoice
 @{
-    ViewData["Title"] = "Invoice";
+    ViewData["Title"] = "Comprobante";
 }
+
 <script>
-    window.onload = function() {
-        setTimeout(function() {
+    window.addEventListener('load', function () {
+        setTimeout(function () {
             window.print();
         }, 500);
-    };
+    });
 
-    window.onafterprint = function() {
-        setTimeout(function() {
+    window.onafterprint = function () {
+        setTimeout(function () {
             window.location.href = '@Url.Action("Index", "Movements", new { id = Model.Id })';
-        }, 1000); 
+        }, 1000);
     };
 </script>
-<button class="btn btn-dark no-print float-end" onclick="window.print()">
-    <i class="bi bi-printer"></i> Imprimir
-</button>
-<a type="button" class="btn btn-primary no-print" asp-action="Index" asp-route-id="@Model.Id">Volver</a>
 
-<div class="container mt-4">
-	@await Html.PartialAsync("_headerPrint")
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+    <a class="btn btn-light" asp-action="Index" asp-route-id="@Model.Id">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la cuenta
+    </a>
+    <button type="button" class="btn btn-primary" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i> Imprimir comprobante
+    </button>
+</div>
 
-    <div class="invoice-details row">
-        <div class="mt-1 col-4">
-            <h5 class="mb-3">
-                <i class="bi bi-person-circle"></i> RECIBIMOS DE:
-            </h5>
-        </div>
-        <div class="mt-1 col-8">
-            <p class="mb-3">
-                @Model.Name @Model.LastName
-            </p>
-        </div>
-        <div class="col-4">
-            <h5 class="mb-3">CUIT:</h5>
-        </div>
-        <div class="col-3">
-            <p class="mb-3">@Model.Cuit</p>
-        </div>
-    </div>
+<article class="invoice-document" aria-label="Comprobante de movimiento">
+    @await Html.PartialAsync("_headerPrint")
 
-    <div class="row">
-        <div class="col-12">
-            <h5 class="mb-3">
-                <i class="bi bi-list-check"></i> DETALLE DEL COMPROBANTE:
-            </h5>
-            <div class="table-responsive">
-                <table class="table invoice-table">
-                    <thead>
-                        <tr>
-                            <th scope="col" width="10%">Fecha</th>
-                            <th scope="col" width="50%">Descripción</th>
-                            <th scope="col" width="10%">Monto</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>@Model.Date.ToString("dd/MM/yyyy")</td>
-                            <td>@Model.Description</td>
-                            <td><strong>@CurrencyFormatting.Format(Model.Amount)</strong></td>
-                        </tr>
-                    </tbody>
-                </table>
+    <header class="invoice-document__head">
+        <div>
+            <p class="page-eyebrow">Comprobante</p>
+            <h1 class="invoice-document__title">Recibo de movimiento</h1>
+        </div>
+        <div class="invoice-document__date">
+            <span>Fecha</span>
+            <strong class="mono">@Model.Date.ToString("dd/MM/yyyy")</strong>
+        </div>
+    </header>
+
+    <section class="invoice-details" aria-labelledby="invoiceClientTitle">
+        <h2 class="invoice-document__section-title" id="invoiceClientTitle">
+            <i class="bi bi-person" aria-hidden="true"></i> Recibimos de
+        </h2>
+        <div class="invoice-client">
+            <div class="invoice-client__row">
+                <span class="invoice-client__label">Cliente</span>
+                <span class="invoice-client__value">@Model.Name @Model.LastName</span>
+            </div>
+            <div class="invoice-client__row">
+                <span class="invoice-client__label">CUIT</span>
+                <span class="invoice-client__value mono">@Model.Cuit</span>
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="row justify-content-end">
-        <div class="col-md-6 col-lg-4">
-            <div class="invoice-total">
-                <div class="d-flex justify-content-between">
-                    <strong class="fs-5">TOTAL:</strong>
-                    <strong class="fs-5 text-white">@CurrencyFormatting.Format(Model.Amount)</strong>
-                </div>
-            </div>
+    <section aria-labelledby="invoiceDetailTitle">
+        <h2 class="invoice-document__section-title" id="invoiceDetailTitle">
+            <i class="bi bi-list-check" aria-hidden="true"></i> Detalle del comprobante
+        </h2>
+        <div class="table-responsive">
+            <table class="table invoice-table">
+                <caption class="visually-hidden">Detalle del movimiento incluido en el comprobante</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 18%;">Fecha</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" class="text-end" style="width: 22%;">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="mono">@Model.Date.ToString("dd/MM/yyyy")</td>
+                        <td>@Model.Description</td>
+                        <td class="text-end mono"><strong>@CurrencyFormatting.Format(Model.Amount)</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="invoice-total-row">
+        <div class="invoice-total">
+            <span class="invoice-total__label">Total</span>
+            <strong class="invoice-total__value">@CurrencyFormatting.Format(Model.Amount)</strong>
         </div>
     </div>
-	@await Html.PartialAsync("_FooterGeneric")
-</div>  
+
+    @await Html.PartialAsync("_FooterGeneric")
+</article>

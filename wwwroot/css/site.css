@@ -1,190 +1,119 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
+/* ==========================================================================
+   Cuentas Corrientes RS â€” Base, utilidades e impresiÃ³n
+   Los estilos visuales viven en design-tokens.css, layout.css,
+   components.css y pages.css.
+   ========================================================================== */
 
 .only-print {
-    display: none;
+  display: none;
+}
+
+.loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+#clientTableContainer,
+#currentAccountTableContainer,
+#movementsTableContainer,
+#balanceTableContainer {
+  transition: opacity 0.2s ease-in-out;
+}
+
+.dvh-100 {
+  min-height: 100vh;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 @media print {
-    
-    .no-print {
-        display: none !important;
-    }
+  .no-print {
+    display: none !important;
+  }
 
-    /* Ensure header is part of the normal flow when printing (not fixed),
-       so it will appear only once on the first page instead of repeating. */
-    .only-print, .invoice-header {
-        display: block;
-        position: static !important;
-        z-index: 1000;
-        page-break-inside: avoid;
-        page-break-after: avoid;
-    }
-
-    @page {
-        size: A4;
-    }
-    
-    .footer-print {
-        position: fixed;
-        bottom: 20px;
-        left: 0;
-        right: 0;
-        page-break-inside: avoid;
-    }
-}
-
-/* Estilos existentes */
-#searchInput:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-}
-
-mark.bg-warning {
-    background-color: #fff3cd !important;
-    padding: 1px 2px;
-    border-radius: 2px;
-}
-
-#searchResults {
-    font-size: 0.875rem;
-    margin-top: 0.25rem;
+  /* El encabezado institucional forma parte del flujo normal en papel,
+     para aparecer una sola vez y no repetirse en cada pÃ¡gina. */
+  .only-print,
+  .invoice-header {
     display: block;
+    position: static !important;
+    z-index: 1000;
+    page-break-inside: avoid;
+    page-break-after: avoid;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  /* Sin margen de pÃ¡gina el navegador no imprime fecha ni URL;
+     el aire se recupera con el padding del cuerpo. */
+  body {
+    padding: 14mm 12mm;
+  }
+
+  .footer-print {
+    position: fixed;
+    right: 0;
+    bottom: 12mm;
+    left: 0;
+    page-break-inside: avoid;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  .data-table,
+  .table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9.5pt;
+  }
+
+  /* La tabla debe caber en el ancho Ãºtil de la hoja (A4 - padding),
+     si no la Ãºltima columna queda recortada en papel. */
+  .data-table thead th,
+  .table thead th,
+  .data-table tbody td,
+  .table tbody td {
+    padding: 0.45rem 0.55rem;
+  }
+
+  .data-table thead th,
+  .table thead th {
+    background: #f1f1f1 !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .data-table tbody td,
+  .table tbody td {
+    border-color: #999 !important;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
 }
 
-.table tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-}
-
-#clientTableContainer {
-    transition: opacity 0.2s ease-in-out;
-}
-
-/* Estilos nuevos para paginación */
-#paginationContainer {
-    margin-top: 1rem;
-}
-
-.pagination .page-link {
-    color: #0d6efd;
-    border: 1px solid #dee2e6;
-    padding: 0.5rem 0.75rem;
-    margin: 0 0.125rem;
-    border-radius: 0.375rem;
-    transition: all 0.2s ease-in-out;
-}
-
-    .pagination .page-link:hover {
-        background-color: #e9ecef;
-        border-color: #adb5bd;
-        color: #0a58ca;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-.pagination .page-item.active .page-link {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-    color: white;
-    font-weight: 600;
-    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.3);
-}
-
-.pagination .page-item.disabled .page-link {
-    color: #6c757d;
-    background-color: #fff;
-    border-color: #dee2e6;
-    cursor: not-allowed;
-}
-
-    .pagination .page-item.disabled .page-link:hover {
-        transform: none;
-        box-shadow: none;
-    }
-
-#itemsPerPageSelect {
-    min-width: 80px;
-    border-radius: 0.375rem;
-    border: 1px solid #ced4da;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.9rem;
-}
-
-    #itemsPerPageSelect:focus {
-        border-color: #86b7fe;
-        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-    }
-
-/* Animación suave para cambios de página */
-#clientTableContainer tbody {
-    transition: opacity 0.3s ease-in-out;
-}
-
-/* Responsive para paginación en móviles */
-@media (max-width: 768px) {
-    .pagination {
-        font-size: 0.875rem;
-    }
-
-        .pagination .page-link {
-            padding: 0.375rem 0.5rem;
-            margin: 0 0.05rem;
-        }
-
-    #paginationContainer .row > div {
-        text-align: center !important;
-        margin-bottom: 0.5rem;
-    }
-
-    #itemsPerPageSelect {
-        margin: 0 auto;
-        display: block;
-        width: auto;
-    }
-}
-
-/* Indicador de carga opcional */
-.loading {
-    opacity: 0.6;
-    pointer-events: none;
-}
-
-/* Mejora visual para el contador de resultados */
-#searchResults {
-    background-color: #f8f9fa;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    border: 1px solid #e9ecef;
-    display: inline-block;
-    font-weight: 500;
-    color: #495057;
+@media (prefers-reduced-motion: reduce) {
+  #clientTableContainer,
+  #currentAccountTableContainer,
+  #movementsTableContainer,
+  #balanceTableContainer {
+    transition: none;
+  }
 }

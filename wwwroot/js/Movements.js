@@ -219,8 +219,8 @@
                     showMessage(response.error || 'Error desconocido.');
                 }
             })
-            .fail(function (xhr) {
-                showMessage(`${config.messages.createError}: ${xhr.responseText}`, 'error');
+            .fail(function () {
+                showMessage(config.messages.createError, 'error');
             })
             .always(function () {
                 submitButton.prop('disabled', false);

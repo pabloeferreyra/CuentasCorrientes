@@ -1,65 +1,87 @@
-﻿@model IEnumerable<Client>
+@model IEnumerable<Client>
 @{
     ViewData["Title"] = "Clientes";
-    Layout = "_Layout";
-    var sortOrder = Context.Request.Query["sortOrder"].ToString() ?? string.Empty;
     var searchString = Context.Request.Query["searchString"].ToString() ?? string.Empty;
-    Func<string, string> sortLink = col =>
-        Url.Action("Index", new { sortOrder = sortOrder == col ? col + "_desc" : col }) ?? string.Empty;
-
 }
-<!-- Formulario de búsqueda mejorado -->
-<form method="get" class="mb-3" id="searchForm">
-    <div class="input-group">
-        <input type="text" id="searchInput" name="searchString" class="form-control"
-               placeholder="Buscar cliente..." value="@searchString"
-               autocomplete="off" />
-        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
-            <i class="fas fa-times"></i> Limpiar
-        </button>
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Operaciones</p>
+            <h1 class="page-title">Clientes</h1>
+            <p class="page-subtitle">
+                Consultá y administrá el padrón de clientes, sus datos fiscales y el saldo de sus cuentas.
+            </p>
+        </div>
+        <div class="page-actions">
+            @if (User.IsInRole("Administrador") || User.IsInRole("SuperUser"))
+            {
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateClientModal">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo cliente
+                </button>
+            }
+        </div>
+    </header>
+
+    <form method="get" class="toolbar" id="searchForm" role="search">
+        <label class="form-label" for="searchInput">Buscar clientes</label>
+        <div class="input-group search-bar">
+            <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchInput" name="searchString" class="form-control"
+                   placeholder="Nombre, apellido, CUIT, empresa o tipo" value="@searchString"
+                   autocomplete="off" aria-describedby="clientSearchHelp" />
+            <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                <i class="bi bi-x-lg" aria-hidden="true"></i> Limpiar
+            </button>
+        </div>
+        <div class="toolbar__footer">
+            <span id="searchResults" class="result-count" aria-live="polite">Mostrando todos los clientes</span>
+            <span class="toolbar__hint" id="clientSearchHelp">
+                La búsqueda se aplica sobre la lista cargada. Podés ordenar por apellido, nombre o tipo.
+            </span>
+        </div>
+    </form>
+
+    <div class="table-shell">
+        <div class="table-responsive" id="clientTableContainer">
+            @await Html.PartialAsync("_ClientTable", Model)
+        </div>
     </div>
-    <small class="text-muted">
-        <span id="searchResults">Mostrando todos los clientes</span>
-    </small>
-</form>
 
-@if (User.IsInRole("Administrador"))
-{
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateClientModal">
-        <i class="bi bi-plus-circle me-1"></i> Nuevo Cliente
-    </button>
-}
-<div class="modal fade" id="CreateClientModal" tabindex="-1" aria-labelledby="CreateClientModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="CreateClientModalLabel">Nuevo Cliente</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-                @await Html.PartialAsync("_Create", new Client())
+    <div class="modal fade client-modal" id="CreateClientModal" tabindex="-1" aria-labelledby="CreateClientModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="CreateClientModalLabel">Nuevo cliente</h2>
+                        <p class="card-head__hint mb-0">Completá los datos personales, fiscales y de contacto.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    @await Html.PartialAsync("_Create", new Client())
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="editClientModal" tabindex="-1" aria-labelledby="editClientModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="editClientModalLabel"><i class="bi bi-pencil-square me-1"></i> Editar Cliente</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
+    <div class="modal fade client-modal" id="editClientModal" tabindex="-1" aria-labelledby="editClientModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title" id="editClientModalLabel">Editar cliente</h2>
+                        <p class="card-head__hint mb-0">Actualizá los datos del cliente y guardá los cambios.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="table-responsive" id="clientTableContainer">
-    @await Html.PartialAsync("_ClientTable", Model)
-</div>
-<script src="~/js/Client.js"></script>
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/Client.js"></script>
 }

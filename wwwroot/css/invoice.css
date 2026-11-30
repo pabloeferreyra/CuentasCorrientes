@@ -1,37 +1,247 @@
-﻿.invoice-header {
-    padding-bottom: 20px;
-    margin-bottom: 30px;
-}
-.header-row {
-    position: fixed;
-    top: 135px;
-    left: 0;
-    right: 0;
-    page-break-inside: avoid;
+/* ==========================================================================
+   Comprobante imprimible — Cuentas Corrientes RS
+   ========================================================================== */
+
+.invoice-document {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius-md);
+  background: var(--rs-surface);
+  box-shadow: var(--rs-shadow-sm);
+  color: var(--rs-text);
 }
 
-.invoice-title {
-    font-weight: 700;
+.invoice-document__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--rs-space-4);
+  padding-bottom: var(--rs-space-4);
+  border-bottom: 1px solid var(--rs-border);
 }
 
-.company-info {
-    text-align: right;
+.invoice-document__title {
+  margin: 0;
+  color: var(--rs-deep-blue);
+  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.invoice-document__date {
+  text-align: right;
+}
+
+.invoice-document__date span {
+  display: block;
+  color: var(--rs-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.invoice-document__date strong {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.invoice-document__section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: var(--rs-space-6) 0 var(--rs-space-3);
+  color: var(--rs-deep-blue);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .invoice-details {
-    border-radius: 8px;
-    margin-bottom: 30px;
+  margin-top: var(--rs-space-4);
+  padding: 0;
+  border: 0;
+}
+
+.invoice-client {
+  display: grid;
+  gap: var(--rs-space-2);
+  padding: var(--rs-space-4);
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius-sm);
+  background: var(--rs-bg);
+}
+
+.invoice-client__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rs-space-2) var(--rs-space-4);
+}
+
+.invoice-client__label {
+  min-width: 82px;
+  color: var(--rs-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.invoice-client__value {
+  color: var(--rs-deep-blue);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.invoice-table {
+  margin-bottom: 0;
+  border: 1px solid var(--rs-border);
 }
 
 .invoice-table th {
-    background-color: #808080;
-    color: white;
-    border: none;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--rs-border);
+  background: var(--rs-bg);
+  color: var(--rs-muted-strong);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.invoice-table td {
+  padding: 0.8rem 0.85rem;
+  border-color: var(--rs-line);
+  font-size: 0.88rem;
+}
+
+.invoice-total-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--rs-space-5);
 }
 
 .invoice-total {
-    background-color: #808080;
-    border: 2px solid #808080;
-    border-radius: 8px;
-    padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rs-space-6);
+  min-width: 290px;
+  padding: var(--rs-space-4) var(--rs-space-5);
+  border: 1px solid var(--rs-navy);
+  border-radius: var(--rs-radius-sm);
+  background: var(--rs-navy);
+  color: #fff;
+}
+
+.invoice-total__label {
+  color: #b8cbe0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.invoice-total__value {
+  font-family: var(--rs-font-mono);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+/* Impresión: documento limpio, sin color ni sombras */
+
+@media print {
+  /* El .container de Bootstrap centra y agrega padding: en papel la
+     cabecera debe arrancar en el mismo margen que la línea divisoria. */
+  .invoice-header.container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .invoice-document {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .invoice-document__head {
+    border-bottom: 1px solid #000;
+  }
+
+  .invoice-document__title,
+  .invoice-document__section-title,
+  .invoice-client__value {
+    color: #000;
+  }
+
+  .invoice-client {
+    border-color: #999;
+    background: #fff;
+  }
+
+  .invoice-table {
+    border-color: #999;
+  }
+
+  .invoice-table th {
+    border-color: #999;
+    background: #f1f1f1 !important;
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .invoice-table td {
+    border-color: #bbb;
+  }
+
+  .invoice-total {
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+  }
+
+  .invoice-total__label {
+    color: #333;
+  }
+
+  .invoice-total-row {
+    break-inside: avoid;
+  }
+}
+
+/* Cabecera institucional imprimible: logo a la izquierda, datos a la derecha */
+
+.invoice-header__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.invoice-header__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.invoice-header__logo {
+  flex: 0 0 auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+.invoice-header__logo img {
+  display: block;
+  width: auto;
+  max-height: 90px;
 }

@@ -1,6 +1,12 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Política de privacidad";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="status-page">
+    <p class="page-eyebrow">Información legal</p>
+    <h1>@ViewData["Title"]</h1>
+    <p class="manage-panel__hint">
+        Esta pantalla está reservada para publicar la política de privacidad del sistema.
+    </p>
+    <a class="btn btn-light" asp-area="" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</section>

@@ -1,6 +1,167 @@
-﻿@{
+@{
     ViewData["Title"] = "Inicio";
+    var displayName = User.Identity?.Name ?? "Usuario";
+    var firstName = displayName.Split('@')[0].Split('.')[0].Split(' ')[0];
+    var isSuperUser = User.IsInRole("SuperUser");
+    var isAdmin = User.IsInRole("Administrador");
+    var roleLabel = isSuperUser ? "Superusuario" : isAdmin ? "Administrador" : "Usuario";
+    var currentDate = DateTime.Now.ToString("dddd d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-AR"));
 }
-<div class="col-8 mx-auto">
-      <img class="card-img" src="~/logo.png" />
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <div class="status-page text-center">
+        <span class="status-page__icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+        <h1>Cuentas Corrientes</h1>
+        <p class="manage-panel__hint">
+            Sistema de gestión de clientes, cuentas corrientes y balances de CPN María Paula Ferreyra.
+            Ingresá con tu cuenta para continuar.
+        </p>
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Ingresar al sistema</a>
+    </div>
+}
+else
+{
+<section class="dashboard-hero">
+    <div class="dashboard-hero__main">
+        <p class="dashboard-hero__eyebrow">Panel de gestión</p>
+        <h2 class="dashboard-hero__title">Hola, @firstName</h2>
+        <p class="dashboard-hero__text">
+            Este es el espacio de trabajo de Cuentas Corrientes. Desde acá podés consultar clientes,
+            revisar cuentas y registrar movimientos con la información real del sistema.
+        </p>
+    </div>
+    <div class="dashboard-hero__actions">
+        <a class="btn btn-light" asp-area="" asp-controller="Client" asp-action="Index">
+            <i class="bi bi-people" aria-hidden="true"></i> Ver clientes
+        </a>
+        <a class="btn btn-outline-light" asp-area="" asp-controller="CurrentAccount" asp-action="Index">
+            <i class="bi bi-journal-text" aria-hidden="true"></i> Cuentas corrientes
+        </a>
+    </div>
+</section>
+
+<section class="dashboard-section" aria-labelledby="quickAccessTitle">
+    <div class="dashboard-section__head">
+        <h2 class="dashboard-section__title" id="quickAccessTitle">Accesos rápidos</h2>
+        <p class="dashboard-section__hint">@currentDate</p>
+    </div>
+
+    <div class="module-grid">
+        <a class="module-card" asp-area="" asp-controller="Client" asp-action="Index">
+            <span class="module-card__icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <h3 class="module-card__title">Clientes</h3>
+            <p class="module-card__text">
+                Consultá el padrón, los datos fiscales y el saldo consolidado de cada cliente.
+            </p>
+            <span class="module-card__link">Ir a clientes <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </a>
+
+        <a class="module-card" asp-area="" asp-controller="CurrentAccount" asp-action="Index">
+            <span class="module-card__icon module-card__icon--cyan"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+            <h3 class="module-card__title">Cuentas corrientes</h3>
+            <p class="module-card__text">
+                Revisá las cuentas abiertas y accedé al detalle de movimientos de cada una.
+            </p>
+            <span class="module-card__link">Ver cuentas <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </a>
+
+        @if (isAdmin)
+        {
+            <a class="module-card" asp-area="" asp-controller="Balance" asp-action="Index">
+                <span class="module-card__icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+                <h3 class="module-card__title">Balance</h3>
+                <p class="module-card__text">
+                    Consultá el balance mensual, filtrá por período y exportá el detalle a XLS.
+                </p>
+                <span class="module-card__link">Abrir balance <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        }
+
+        @* @if (isAdmin || isSuperUser)
+        {
+            <a class="module-card" asp-area="" asp-controller="MercadoPagoSubscriptions" asp-action="Index">
+                <span class="module-card__icon"><i class="bi bi-credit-card" aria-hidden="true"></i></span>
+                <h3 class="module-card__title">Suscripción</h3>
+                <p class="module-card__text">
+                    Gestioná el plan mensual y consultá el estado de las suscripciones de Mercado Pago.
+                </p>
+                <span class="module-card__link">Ver suscripción <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        } *@
+
+        @if (isSuperUser)
+        {
+            <a class="module-card" asp-area="" asp-controller="Admin" asp-action="ListUsers">
+                <span class="module-card__icon module-card__icon--cyan"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                <h3 class="module-card__title">Usuarios y roles</h3>
+                <p class="module-card__text">
+                    Administrá accesos, roles y permisos de las personas que usan el sistema.
+                </p>
+                <span class="module-card__link">Administrar accesos <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        }
+    </div>
+</section>
+
+<div class="row g-4 dashboard-section">
+    <div class="col-lg-7">
+        <section class="surface-card dashboard-panel h-100" aria-labelledby="workflowTitle">
+            <h2 class="dashboard-panel__title" id="workflowTitle">Flujo de trabajo</h2>
+            <ul class="setup-list">
+                <li>
+                    <i class="bi bi-1-circle" aria-hidden="true"></i>
+                    <span><strong>Creá el cliente</strong> con sus datos fiscales y de contacto desde Clientes.</span>
+                </li>
+                <li>
+                    <i class="bi bi-2-circle" aria-hidden="true"></i>
+                    <span><strong>Abrí su cuenta corriente</strong> desde el detalle del cliente.</span>
+                </li>
+                <li>
+                    <i class="bi bi-3-circle" aria-hidden="true"></i>
+                    <span><strong>Registrá movimientos</strong> de ingreso o egreso dentro de cada cuenta.</span>
+                </li>
+                <li>
+                    <i class="bi bi-4-circle" aria-hidden="true"></i>
+                    <span><strong>Consultá el saldo</strong> actualizado y, si corresponde, imprimí el comprobante.</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="surface-card dashboard-panel" aria-labelledby="sessionTitle">
+            <h2 class="dashboard-panel__title" id="sessionTitle">Tu sesión</h2>
+            <div class="session-card">
+                <span class="session-card__avatar" aria-hidden="true">@displayName[..1]</span>
+                <span>
+                    <span class="session-card__name">@displayName</span>
+                    <span class="session-card__role">@roleLabel</span>
+                </span>
+            </div>
+            <p class="mt-3 mb-0 toolbar__hint">
+                Los permisos de navegación y de acciones se aplican según tu rol. Si necesitás otro nivel
+                de acceso, contactá al superusuario del sistema.
+            </p>
+        </section>
+
+        <section class="surface-card dashboard-panel mt-4" aria-labelledby="dataTitle">
+            <h2 class="dashboard-panel__title" id="dataTitle">Sobre los datos</h2>
+            <ul class="setup-list">
+                <li>
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    <span>Los saldos se calculan a partir de los movimientos registrados en cada cuenta.</span>
+                </li>
+                <li>
+                    <i class="bi bi-receipt" aria-hidden="true"></i>
+                    <span>Los comprobantes y balances se generan con los datos reales del sistema.</span>
+                </li>
+                <li>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <span>La información se actualiza al registrar o eliminar un movimiento.</span>
+                </li>
+            </ul>
+        </section>
+    </div>
 </div>
+}

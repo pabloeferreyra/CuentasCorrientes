@@ -1,107 +1,257 @@
-﻿@{
+@using System.Security.Claims
+@{
     var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var pageTitle = (ViewData["Title"] as string) ?? "Cuentas Corrientes";
+    var displayName = User?.Identity?.Name ?? "Usuario";
+    var initial = string.IsNullOrWhiteSpace(displayName) ? "U" : displayName[..1].ToUpperInvariant();
+    var isSuperUser = User?.IsInRole("SuperUser") ?? false;
+    var isAdmin = User?.IsInRole("Administrador") ?? false;
+    var isUser = User?.IsInRole("Usuario") ?? false;
+    var roleLabel = isSuperUser ? "Superusuario" : isAdmin ? "Administrador" : isUser ? "Usuario" : "Sesión iniciada";
+    var sectionLabel = controller switch
+    {
+        "Client" or "CurrentAccount" or "Movements" or "Balance" => "Operaciones",
+        "MercadoPagoSubscriptions" or "ClientType" => "Gestión",
+        "Admin" => "Administración",
+        _ when string.IsNullOrEmpty(controller) => "Mi cuenta",
+        _ => "Sistema"
+    };
+    var showBreadcrumb = controller is not "" and not "Home";
+    var isHome = controller == "Home" || controller == "";
+    bool IsActive(string controllerName) => string.Equals(controller, controllerName, StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Cuentas Corrientes</title>
-    <script type="importmap"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <meta name="theme-color" content="#07182B" />
+    <title>@pageTitle · Cuentas Corrientes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/design-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link href="~/css/invoice.css" rel="stylesheet" asp-append-version="true" />
-    <link rel="stylesheet" href="~/CuentasCorrientes.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 </head>
+<body class="@(isAuthenticated ? string.Empty : "auth-body")">
+    <a class="skip-link no-print" href="#mainContent">Saltar al contenido principal</a>
 
-<body>
-    <header class="print no-print">
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <img src="~/ico.png" style="width:32px;" /><a class="navbar-brand" asp-area="" asp-controller="Home"
-                                                              asp-action="Index">Cuentas Corrientes</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav mr-auto">
-                        @{
-                            if (isAuthenticated)
-                            {
-                                
-                                if (User.IsInRole("Usuario") || User.IsInRole("Administrador"))
-                                {
-                                    <li class="nav-item ">
-                                        <a class="nav-link text-dark" asp-area="" asp-controller="Client"
-                                           asp-action="Index">Clientes</a>
-                                    </li>
-                                }
-                                if (User.IsInRole("Administrador") || User.IsInRole("SuperUser"))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link text-dark" asp-area="" asp-controller="MercadoPagoSubscriptions"
-                                           asp-action="Index">Suscripción</a>
-                                    </li>
-                                }
-                                if (User.IsInRole("Administrador"))
-                                {
-                                    
-                                    <li class="nav-item">
-                                        <a class="nav-link text-dark" asp-area="" asp-controller="Balance"
-                                           asp-action="Index">Balance</a>
-                                    </li>
-                                }
-                                if (User.IsInRole("SuperUser"))
-                                {
-                                    <li class="nav-item dropdown">
-                                        <a class="nav-link text-dark dropdown-toggle" href="#" id="navbarDropdown" role="button"
-                                           data-bs-toggle="dropdown" aria-expanded="false">
-                                            Administración
-                                        </a>
-                                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                            <li>
-                                                <a class="dropdown-item text-dark" asp-area="" asp-controller="Admin"
-                                                   asp-action="ListUsers">Usuarios</a>
-                                            </li>
-                                            <li>
-                                                <hr class="dropdown-divider">
-                                            </li>
-                                            <li>
-                                                <a class="dropdown-item text-dark" asp-area="" asp-controller="Admin"
-                                                   asp-action="ListRoles">Roles</a>
-                                            </li>
-                                        </ul>
-                                    </li>
-                                }
-                            }
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    @if (!isAuthenticated)
+    {
+        <div class="auth-shell">
+            <header class="auth-topbar no-print">
+                <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img class="app-brand__mark" src="~/ico.png" alt="CPN María Paula Ferreyra" />
+                    <span class="app-brand__text">
+                        <span class="app-brand__name">CPN María Paula Ferreyra</span>
+                        <span class="app-brand__product">Cuentas Corrientes</span>
+                    </span>
+                </a>
+                <span class="badge-soft">Acceso seguro</span>
+            </header>
 
-    <footer class="border-top footer text-muted no-print">
-        <div class="container">
-            &copy; 2025 - CPN Maria Paula Ferreyra
+            <main id="mainContent" class="auth-content" role="main">
+                @RenderBody()
+            </main>
+
+            <footer class="auth-footer">
+                © @DateTime.Now.Year Rincón Software · Cuentas Corrientes · CPN María Paula Ferreyra
+            </footer>
         </div>
-    </footer>
-    
+    }
+    else
+    {
+        <div class="app-shell">
+            <aside class="app-sidebar no-print" id="appSidebar" aria-label="Navegación principal">
+                <div class="app-sidebar__brand">
+                    <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="CPN María Paula Ferreyra · Cuentas Corrientes">
+                        <img class="app-brand__mark" src="~/ico.png" alt="CPN María Paula Ferreyra" width="40" height="40" />
+                        <span class="app-brand__text">
+                            <span class="app-brand__name">CPN María Paula Ferreyra</span>
+                            <span class="app-brand__product">Cuentas Corrientes</span>
+                        </span>
+                    </a>
+                    <button type="button" class="app-sidebar__close" id="sidebarClose" aria-label="Cerrar menú">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <nav class="app-nav" aria-label="Secciones de la aplicación">
+                    <div class="app-nav__group">
+                        <p class="app-nav__label">Inicio</p>
+                        <a class="app-nav__link @(isHome ? "is-active" : string.Empty)"
+                           asp-area="" asp-controller="Home" asp-action="Index"
+                           title="Inicio" aria-current="@(isHome ? "page" : null)">
+                            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+                            <span class="app-nav__text">Inicio</span>
+                        </a>
+                    </div>
+
+                    @if (isUser || isAdmin || isSuperUser)
+                    {
+                        <div class="app-nav__group">
+                            <p class="app-nav__label">Operaciones</p>
+
+                            <a class="app-nav__link @(IsActive("Client") ? "is-active" : string.Empty)"
+                               asp-area="" asp-controller="Client" asp-action="Index"
+                               title="Clientes" aria-current="@(IsActive("Client") ? "page" : null)">
+                                <i class="bi bi-people" aria-hidden="true"></i>
+                                <span class="app-nav__text">Clientes</span>
+                            </a>
+
+                            <a class="app-nav__link @(IsActive("CurrentAccount") || IsActive("Movements") ? "is-active" : string.Empty)"
+                               asp-area="" asp-controller="CurrentAccount" asp-action="Index"
+                               title="Cuentas corrientes" aria-current="@(IsActive("CurrentAccount") || IsActive("Movements") ? "page" : null)">
+                                <i class="bi bi-journal-text" aria-hidden="true"></i>
+                                <span class="app-nav__text">Cuentas corrientes</span>
+                            </a>
+
+                            @if (isAdmin)
+                            {
+                                <a class="app-nav__link @(IsActive("Balance") ? "is-active" : string.Empty)"
+                                   asp-area="" asp-controller="Balance" asp-action="Index"
+                                   title="Balance" aria-current="@(IsActive("Balance") ? "page" : null)">
+                                    <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                                    <span class="app-nav__text">Balance</span>
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    @if (isAdmin || isSuperUser)
+                    {
+                        <div class="app-nav__group">
+                            <p class="app-nav__label">Gestión</p>
+
+                            @* <a class="app-nav__link @(IsActive("MercadoPagoSubscriptions") ? "is-active" : string.Empty)"
+                               asp-area="" asp-controller="MercadoPagoSubscriptions" asp-action="Index"
+                               title="Suscripción" aria-current="@(IsActive("MercadoPagoSubscriptions") ? "page" : null)">
+                                <i class="bi bi-credit-card" aria-hidden="true"></i>
+                                <span class="app-nav__text">Suscripción</span>
+                            </a> *@
+
+                            <a class="app-nav__link @(IsActive("ClientType") ? "is-active" : string.Empty)"
+                               asp-area="" asp-controller="ClientType" asp-action="Index"
+                               title="Tipos de cliente" aria-current="@(IsActive("ClientType") ? "page" : null)">
+                                <i class="bi bi-tags" aria-hidden="true"></i>
+                                <span class="app-nav__text">Tipos de cliente</span>
+                            </a>
+                        </div>
+                    }
+
+                    @if (isSuperUser)
+                    {
+                        <div class="app-nav__group">
+                            <p class="app-nav__label">Administración</p>
+
+                            <a class="app-nav__link @(IsActive("Admin") && string.Equals(action, "ListUsers", StringComparison.OrdinalIgnoreCase) ? "is-active" : string.Empty)"
+                               asp-area="" asp-controller="Admin" asp-action="ListUsers"
+                               title="Usuarios" aria-current="@(IsActive("Admin") && string.Equals(action, "ListUsers", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+                                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                                <span class="app-nav__text">Usuarios</span>
+                            </a>
+
+                            <a class="app-nav__link @(IsActive("Admin") && !string.Equals(action, "ListUsers", StringComparison.OrdinalIgnoreCase) ? "is-active" : string.Empty)"
+                               asp-area="" asp-controller="Admin" asp-action="ListRoles"
+                               title="Roles" aria-current="@(IsActive("Admin") && !string.Equals(action, "ListUsers", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+                                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                <span class="app-nav__text">Roles</span>
+                            </a>
+                        </div>
+                    }
+                </nav>
+
+                <div class="app-sidebar__footer">
+                    <span>CPN María Paula Ferreyra</span><br />
+                    <span>Rincón Software · @DateTime.Now.Year</span>
+                </div>
+            </aside>
+
+            <div class="app-backdrop no-print" id="sidebarBackdrop" aria-hidden="true"></div>
+
+            <div class="app-main">
+                <header class="app-header no-print">
+                    <button type="button" class="app-header__menu d-inline-flex d-lg-none" id="sidebarMobileToggle"
+                            aria-controls="appSidebar" aria-expanded="false" aria-label="Abrir menú de navegación">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="app-header__menu d-none d-lg-inline-flex" id="sidebarDesktopToggle"
+                            aria-controls="appSidebar" aria-expanded="true" aria-label="Contraer menú lateral" title="Contraer menú">
+                        <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="app-header__context">
+                        @if (showBreadcrumb)
+                        {
+                            <nav aria-label="Ubicación">
+                                <ol class="app-header__breadcrumb">
+                                    <li><a asp-area="" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                                    <li>@sectionLabel</li>
+                                    <li class="text-truncate" aria-current="page">@pageTitle</li>
+                                </ol>
+                            </nav>
+                        }
+                        <h1 class="app-header__title">@pageTitle</h1>
+                    </div>
+
+                    <div class="app-header__actions">
+                        <div class="dropdown">
+                            <button type="button" class="app-user" data-bs-toggle="dropdown"
+                                    aria-expanded="false" aria-label="Menú de usuario: @displayName">
+                                <span class="app-user__avatar" aria-hidden="true">@initial</span>
+                                <span class="app-user__meta">
+                                    <span class="app-user__name">@displayName</span>
+                                    <span class="app-user__role">@roleLabel</span>
+                                </span>
+                                <i class="bi bi-chevron-down app-user__caret" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end app-menu">
+                                <li class="app-menu__header">
+                                    <span class="app-menu__name">@displayName</span>
+                                    <span class="app-menu__email">@roleLabel</span>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                                        <i class="bi bi-person" aria-hidden="true"></i> Mi perfil
+                                    </a>
+                                </li>
+                                <li>
+                                    <form asp-area="Identity" asp-page="/Account/Logout"
+                                          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </header>
+
+                <main id="mainContent" class="app-content" role="main">
+                    @RenderBody()
+                </main>
+
+                <footer class="app-footer no-print">
+                    <span class="app-footer__brand">© @DateTime.Now.Year Rincón Software · Cuentas Corrientes</span>
+                    <span class="app-footer__meta">CPN María Paula Ferreyra</span>
+                </footer>
+            </div>
+        </div>
+    }
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    
-    
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-
 </html>

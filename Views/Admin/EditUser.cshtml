@@ -1,83 +1,108 @@
-﻿@model EditUser;
+@model EditUser
 @{
-    ViewData["Title"] = "Edit User";
+    ViewData["Title"] = "Editar usuario";
 }
 
-<h1>Edit User</h1>
-
-<form method="post" class="mt-3">
-    <div class="form-group row">
-        <label asp-for="Id" disabled class="form-control"></label>
-        <div class="col-sm-10">
-            <input asp-for="Id" disabled class="form-control" />
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Administración · Usuarios</p>
+            <h1 class="page-title">Editar usuario</h1>
+            <p class="page-subtitle">Actualizá los datos de acceso y revisá los roles y permisos asignados.</p>
         </div>
-    </div>
-    <div class="form-group row">
-        <label asp-for="Email" class="col-sm-2 col-form-label"></label>
-        <div class="col-sm-10">
-            <input asp-for="Email" class="form-control" />
-            <span asp-validation-for="Email" class="text-danger"></span>
-        </div>
-    </div>
-    <div class="form-group row">
-        <label asp-for="UserName" class="col-sm-2 col-form-label"></label>
-        <div class="col-sm-10">
-            <input asp-for="UserName" class="form-control" />
-            <span asp-validation-for="UserName" class="text-danger"></span>
-        </div>
-    </div>
-
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <div class="form-group row">
-        <div class="col-sm-10">
-            <button type="submit" class="btn btn-primary">Update</button>
-            <a asp-action="ListUsers" class="btn btn-primary">Cancel</a>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h3>User Roles</h3>
-        </div>
-        <div class="card-body">
-            @if (Model.Roles.Any())
-            {
-                foreach (var role in Model.Roles)
-                {
-                    <h5 class="card-title">@role</h5>
-                }
-            }
-            else
-            {
-                <h5 class="card-title">None at the moment</h5>
-            }
-        </div>
-        
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h3>User Claims</h3>
-        </div>
-        <div class="card-body">
-            @if (Model.Claims.Any())
-            {
-                foreach (var claim in Model.Claims)
-                {
-                    <h5 class="card-title">@claim</h5>
-                }
-            }
-            else
-            {
-                <h5 class="card-title">None at the moment</h5>
-            }
-        </div>
-        <div class="card-footer">
-            <a asp-action="ManageUserClaims" asp-route-userid="@Model.Id"
-               style="width:auto" class="btn btn-primary">
-                Manage Claims
+        <div class="page-actions">
+            <a asp-action="ListUsers" class="btn btn-light">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a usuarios
             </a>
         </div>
+    </header>
+
+    <div class="detail-layout">
+        <section class="surface-card" aria-labelledby="userFormTitle">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-head__title" id="userFormTitle">Datos de la cuenta</h2>
+                    <p class="card-head__hint">El identificador interno no se puede modificar.</p>
+                </div>
+            </div>
+            <div class="card-body-rs">
+                <form method="post" class="admin-form" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                    <input type="hidden" asp-for="Id" />
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="IdDisplay">Identificador</label>
+                        <input id="IdDisplay" class="form-control" value="@Model.Id" disabled />
+                        <p class="field-help">El identificador interno no se puede modificar.</p>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="UserName" class="form-label">Nombre de usuario</label>
+                        <input asp-for="UserName" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="UserName" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Email" class="form-label">Correo electrónico</label>
+                        <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar cambios
+                        </button>
+                        <a asp-action="ListUsers" class="btn btn-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="detail-aside">
+            <section class="surface-card" aria-labelledby="userRolesTitle">
+                <div class="card-head">
+                    <h2 class="card-head__title" id="userRolesTitle">Roles asignados</h2>
+                </div>
+                <div class="card-body-rs">
+                    @if (Model.Roles.Any())
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var role in Model.Roles)
+                            {
+                                <span class="badge-soft">@role</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="toolbar__hint mb-0">Este usuario no tiene roles asignados.</p>
+                    }
+                </div>
+            </section>
+
+            <section class="surface-card" aria-labelledby="userClaimsTitle">
+                <div class="card-head">
+                    <h2 class="card-head__title" id="userClaimsTitle">Permisos</h2>
+                </div>
+                <div class="card-body-rs">
+                    @if (Model.Claims.Any())
+                    {
+                        <ul class="setup-list">
+                            @foreach (var claim in Model.Claims)
+                            {
+                                <li><i class="bi bi-check-circle" aria-hidden="true"></i><span>@claim</span></li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="toolbar__hint mb-0">Este usuario no tiene permisos adicionales.</p>
+                    }
+                    <a asp-action="ManageUserClaims" asp-route-userid="@Model.Id" class="btn btn-light btn-sm mt-3">
+                        <i class="bi bi-sliders" aria-hidden="true"></i> Administrar permisos
+                    </a>
+                </div>
+            </section>
+        </aside>
     </div>
-</form>
+</section>

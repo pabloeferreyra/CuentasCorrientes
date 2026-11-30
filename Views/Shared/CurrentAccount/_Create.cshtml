@@ -1,24 +1,41 @@
-﻿@model CurrentAccounts
+@model CurrentAccounts
 
-<form method="post"  id="createCurrentAccountForm">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="form-group">
+<form method="post" id="createCurrentAccountForm" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+    @if (ViewBag.Clients is IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> clients && clients.Any())
+    {
+        <div class="form-group mb-3">
+            <label asp-for="ClientId" class="form-label">Cliente</label>
+            <select asp-for="ClientId" class="form-select" asp-items="ViewBag.Clients">
+                <option value="">Seleccioná un cliente</option>
+            </select>
+            <span asp-validation-for="ClientId" class="field-error"></span>
+        </div>
+    }
+    else
+    {
         <input type="hidden" asp-for="ClientId" />
+    }
+
+    <div class="form-group mb-3">
+        <label asp-for="Description" class="form-label">Descripción</label>
+        <input asp-for="Description" class="form-control" placeholder="Ej.: Cuenta principal" />
+        <span asp-validation-for="Description" class="field-error"></span>
+        <p class="field-help">Una referencia breve para identificar la cuenta.</p>
     </div>
-    <div class="form-group">
-        <label asp-for="Description" class="control-label"></label>
-        <input asp-for="Description"
-               class="form-control"/>
+
+    <div class="form-group mb-3">
+        <label asp-for="Date" class="form-label">Fecha de apertura</label>
+        <input asp-for="Date" type="date" class="form-control"
+               value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Date" class="field-error"></span>
     </div>
-    <div class="form-group">
-        <label asp-for="Date" class="control-label"></label>
-        <input asp-for="Date"
-               type="date"
-               class="form-control"
-               value="@DateTime.Today.ToString("yyyy-MM-dd")"
-               />
-    </div>
-    <div class="modal-footer form-group">
-        <input type="submit" id="newAccount" value="Ingresar" class="btn btn-primary" />
+
+    <div class="modal-footer mt-4">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" id="newAccount" class="btn btn-primary">
+            <i class="bi bi-check-lg" aria-hidden="true"></i> Crear cuenta
+        </button>
     </div>
 </form>

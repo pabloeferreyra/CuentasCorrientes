@@ -1,31 +1,66 @@
-﻿@model List<UserRole>;
+@model List<UserRole>
 @{
+    ViewData["Title"] = "Usuarios del rol";
     var roleId = ViewBag.roleId;
 }
 
-<form method="post">
-    <div class="card">
-        <div class="card-header">
-            <h2>Add or remove users from this role</h2>
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Administración · Roles</p>
+            <h1 class="page-title">Usuarios del rol</h1>
+            <p class="page-subtitle">Marcá los usuarios que deben pertenecer a este rol.</p>
         </div>
-        <div class="card-body">
-            @for (int i = 0; i < Model.Count; i++)
-            {
-                <div class="form-check m-1">
-                    <input type="hidden" asp-for="@Model[i].UserId" />
-                    <input type="hidden" asp-for="@Model[i].UserName" />
-                    <input asp-for="@Model[i].IsSelected" class="form-check-input" />
-                    <label class="form-check-label" asp-for="@Model[i].IsSelected">
-                        @Model[i].UserName
-                    </label>
+        <div class="page-actions">
+            <a asp-action="EditRole" asp-route-id="@roleId" class="btn btn-light">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al rol
+            </a>
+        </div>
+    </header>
+
+    <form method="post">
+        <section class="surface-card" aria-labelledby="roleUsersFormTitle">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-head__title" id="roleUsersFormTitle">Selección de usuarios</h2>
+                    <p class="card-head__hint">Los cambios se aplican al guardar.</p>
                 </div>
-            }
-        </div>
-        <div class="card-footer">
-            <input type="submit" value="Update" class="btn btn-primary"
-                   style="width:auto" />
-            <a asp-action="EditRole" asp-route-id="@roleId"
-               class="btn btn-primary" style="width:auto">Cancel</a>
-        </div>
-    </div>
-</form>
+                <span class="badge-soft">@Model.Count usuario@(Model.Count == 1 ? string.Empty : "s")</span>
+            </div>
+
+            <div class="card-body-rs">
+                @if (Model.Any())
+                {
+                    <div class="claim-list">
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            <div class="form-check">
+                                <input type="hidden" asp-for="@Model[i].UserId" />
+                                <input type="hidden" asp-for="@Model[i].UserName" />
+                                <input asp-for="@Model[i].IsSelected" class="form-check-input" />
+                                <label class="form-check-label" asp-for="@Model[i].IsSelected">
+                                    @Model[i].UserName
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state py-4">
+                        <span class="empty-state__icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                        <h3 class="empty-state__title">No hay usuarios para asignar</h3>
+                        <p class="empty-state__text">Creá usuarios desde la sección Usuarios.</p>
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <a asp-action="EditRole" asp-route-id="@roleId" class="btn btn-light">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar cambios
+                </button>
+            </div>
+        </section>
+    </form>
+</section>

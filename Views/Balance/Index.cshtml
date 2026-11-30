@@ -1,106 +1,116 @@
-﻿@model IEnumerable<Balance>
+@model IEnumerable<Balance>
 @{
-    ViewData["Title"] = "Balances ";
-    Layout = "_Layout";
-    var currentBalance = Model.Sum(m => m.Amount);
-
-    // Selected year/month for filters and export — read from ViewData or use defaults
-    int selectedYear = ViewData["Year"] is int y ? y : DateTime.Now.Year;
-    int selectedMonth = ViewData["Month"] is int m ? m : DateTime.Now.Month;
+    ViewData["Title"] = "Balance";
+    var balances = Model?.ToList() ?? new List<Balance>();
+    var currentBalance = balances.Sum(item => item.Amount ?? 0);
+    int selectedYear = ViewData["Year"] is int year ? year : DateTime.Now.Year;
+    int selectedMonth = ViewData["Month"] is int month ? month : DateTime.Now.Month;
+    string[] monthNames = { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
+    var periodLabel = $"{monthNames[Math.Clamp(selectedMonth - 1, 0, 11)]} de {selectedYear}";
 }
+
 @await Html.PartialAsync("_headerPrint")
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="no-print d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <h2 class="mb-1">@ViewData["Title"]</h2>
-                    <h5 class="text-muted">
-                        Balance:
-                        <span class="@(currentBalance >= 0 ? "text-success" : "text-danger")">
-                            @CurrencyFormatting.Format(currentBalance.Value)
-                        </span>
-                    </h5>
-                </div>
+<section>
+    <header class="page-header no-print">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Operaciones</p>
+            <h1 class="page-title">Balance</h1>
+            <p class="page-subtitle">
+                Consultá el balance mensual, filtrá por período y exportá el detalle para tu registro contable.
+            </p>
+        </div>
+        <div class="page-actions">
+            <a asp-controller="Balance" asp-action="Export" asp-route-year="@selectedYear" asp-route-month="@selectedMonth"
+               class="btn btn-success" title="Exportar el balance a XLS">
+                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Exportar XLS
+            </a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()" title="Imprimir balance">
+                <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+            </button>
+        </div>
+    </header>
 
-                <div class="d-flex align-items-center">
-                    <form method="get" asp-controller="Balance" asp-action="Index" class="d-flex align-items-center me-2">
-                        
-                        <label for="yearInput" class="me-2 mb-0">Año</label>
-                        <input id="yearInput" name="year" type="number" class="form-control me-2" value="@selectedYear" min="1900" max="2100" style="width:100px;" required />
+    <form method="get" asp-controller="Balance" asp-action="Index" class="filter-bar no-print" role="search">
+        <div class="filter-bar__field">
+            <label for="yearInput" class="form-label">Año</label>
+            <input id="yearInput" name="year" type="number" class="form-control" value="@selectedYear" min="1900" max="2100" required />
+        </div>
+        <div class="filter-bar__field">
+            <label for="monthSelect" class="form-label">Mes</label>
+            <select id="monthSelect" name="month" class="form-select" required>
+                @for (int i = 1; i <= 12; i++)
+                {
+                    if (i == selectedMonth)
+                    {
+                        <option value="@i" selected>@monthNames[i - 1] (@i)</option>
+                    }
+                    else
+                    {
+                        <option value="@i">@monthNames[i - 1] (@i)</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="filter-bar__actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search" aria-hidden="true"></i> Buscar
+            </button>
+        </div>
+    </form>
 
-                        <label for="monthSelect" class="me-2 mb-0">Mes</label>
-                        <select id="monthSelect" name="month" class="form-select me-2" style="width:160px;" required>
-                            @{ 
-                                string[] monthNames = new[] { "Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre" };
-                                for (int i = 1; i <= 12; i++)
-                                {
-                                    var selectedAttr = i == selectedMonth ? " selected" : "";
-                                    var optionHtml = $"<option value=\"{i}\"{selectedAttr}>{monthNames[i - 1]} ({i})</option>";
-                                    @Html.Raw(optionHtml);
-                                }
-                            }
-                        </select>
-
-                        <button type="submit" class="btn btn-primary">Buscar</button>
-                    </form>
-
-                    <a asp-controller="Balance" asp-action="Export" asp-route-year="@selectedYear" asp-route-month="@selectedMonth" class="btn btn-success me-2" title="Exportar a XLS">
-                        <i class="bi bi-file-earmark-spreadsheet"></i> Exportar XLS
-                    </a>
-
-                    <button class="btn btn-outline-secondary" onclick="window.print()" title="Imprimir Balance">
-                        <i class="bi bi-printer"></i> Imprimir
-                    </button>
-                </div>
-            </div>
+    <div class="surface-card balance-summary mt-4">
+        <div>
+            <span class="balance-summary__label">Balance del período</span>
+            <p class="balance-summary__value @(currentBalance >= 0 ? "balance-summary__value--positive" : "balance-summary__value--negative")">
+                @CurrencyFormatting.Format(currentBalance)
+            </p>
+            <span class="balance-summary__meta">@periodLabel · @balances.Count movimiento@(balances.Count == 1 ? string.Empty : "s")</span>
+        </div>
+        <div class="text-end">
+            <span class="balance-summary__meta d-block">Período consultado</span>
+            <span class="badge-soft">@periodLabel</span>
         </div>
     </div>
 
-    <!-- Loading indicator -->
-    <div id="loadingIndicator" class="text-center p-3" style="display: none;">
-        <div class="spinner-border text-primary" role="status">
+    <div id="loadingIndicator" class="loading-state no-print" style="display: none;">
+        <div class="spinner-border spinner-border-sm text-primary" role="status">
             <span class="visually-hidden">Cargando...</span>
         </div>
+        <span>Actualizando balance…</span>
     </div>
 
-    <!-- Toast container for notifications -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+    <div class="toast-container position-fixed bottom-0 end-0 p-3 no-print">
+        <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="polite" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body">
-                    <i class="bi bi-check-circle me-2"></i>
+                    <i class="bi bi-check-circle" aria-hidden="true"></i>
                     <span class="toast-message"></span>
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
             </div>
         </div>
-
-        <div id="errorToast" class="toast align-items-center text-white bg-danger border-0" role="alert">
+        <div id="errorToast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body">
-                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
                     <span class="toast-message"></span>
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
             </div>
         </div>
     </div>
 
-    <!-- Table container -->
-    <div class="table-responsive position-relative" id="balanceTableContainer">
-        @await Html.PartialAsync("_BalanceTable", Model)
+    <div class="table-shell mt-4">
+        <div class="table-responsive position-relative" id="balanceTableContainer">
+            @await Html.PartialAsync("_BalanceTable", balances)
+        </div>
     </div>
-</div>
+</section>
 
 @await Html.PartialAsync("_FooterGeneric")
 
 @section Scripts {
-
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
     <script src="~/js/Movements.js"></script>
 }

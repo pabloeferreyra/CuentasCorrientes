@@ -1,57 +1,67 @@
-﻿@model IEnumerable<Client>
-
-<table class="table" id="clientTable">
+@model IEnumerable<Client>
+@{
+    var sortOrder = ViewBag.SortOrder as string ?? string.Empty;
+    string SortClass(string column) => string.Equals(sortOrder, column, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(sortOrder, column + "_desc", StringComparison.OrdinalIgnoreCase) ? "is-sorted" : string.Empty;
+    string SortIcon(string column) => sortOrder == column ? " ▲" : sortOrder == column + "_desc" ? " ▼" : "";
+}
+<table class="table data-table data-table--wide mb-0" id="clientTable">
+    <caption class="visually-hidden">Listado de clientes con datos fiscales y saldo</caption>
     <thead>
         <tr>
-            <th>
-                <a href="@Url.Action("Index", new {sortOrder = ViewBag.SortOrder == "Surname" ? "Surname_desc" : "Surname" })" class="link-dark link-underline-opacity-0" data-sort="Surname">
-                    @Html.DisplayNameFor(model => model.Surname)
-                    @(ViewBag.SortOrder?.StartsWith("Surname") == true ? (ViewBag.SortOrder.EndsWith("_desc") ? " ▼" : " ▲") : "")
+            <th scope="col">
+                <a class="sort-link @SortClass("Surname")"
+                   href="@Url.Action("Index", new { sortOrder = sortOrder == "Surname" ? "Surname_desc" : "Surname" })"
+                   data-sort="Surname">
+                    @Html.DisplayNameFor(model => model.Surname)<span aria-hidden="true">@SortIcon("Surname")</span>
                 </a>
             </th>
-            <th>
-                <a href="@Url.Action("Index", new { sortOrder = ViewBag.SortOrder == "Name" ? "Name_desc" : "Name" })" class="link-dark link-underline-opacity-0" data-sort="Name">
-                    @Html.DisplayNameFor(model => model.Name)
-                    @(ViewBag.SortOrder?.StartsWith("Name") == true ? (ViewBag.SortOrder.EndsWith("_desc") ? " ▼" : " ▲") : "")
+            <th scope="col">
+                <a class="sort-link @SortClass("Name")"
+                   href="@Url.Action("Index", new { sortOrder = sortOrder == "Name" ? "Name_desc" : "Name" })"
+                   data-sort="Name">
+                    @Html.DisplayNameFor(model => model.Name)<span aria-hidden="true">@SortIcon("Name")</span>
                 </a>
             </th>
-            <th>@Html.DisplayNameFor(model => model.Cuit)</th>
-            <th>@Html.DisplayNameFor(model => model.CompanyName)</th>
-            <th>
-                <a href="@Url.Action("Index", new { sortOrder = ViewBag.SortOrder == "Type" ? "Type_desc" : "Type" })" class="link-dark link-underline-opacity-0" data-sort="ClientType.Name">
-                    @Html.DisplayNameFor(model => model.ClientType)
-                    @(ViewBag.SortOrder?.StartsWith("Type") == true ? (ViewBag.SortOrder.EndsWith("_desc") ? " ▼" : " ▲") : "")
+            <th scope="col">@Html.DisplayNameFor(model => model.Cuit)</th>
+            <th scope="col">@Html.DisplayNameFor(model => model.CompanyName)</th>
+            <th scope="col">
+                <a class="sort-link @SortClass("Type")"
+                   href="@Url.Action("Index", new { sortOrder = sortOrder == "Type" ? "Type_desc" : "Type" })"
+                   data-sort="ClientType.Name">
+                    @Html.DisplayNameFor(model => model.ClientType)<span aria-hidden="true">@SortIcon("Type")</span>
                 </a>
             </th>
-            <th>@Html.DisplayNameFor(Model => Model.Account)</th>
-            <th></th>
+            <th scope="col" class="text-end">@Html.DisplayNameFor(model => model.Account)</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
         </tr>
     </thead>
     <tbody>
         @foreach (var item in Model)
         {
             <tr>
-                <td>@item.Surname</td>
+                <td class="cell-title">@item.Surname</td>
                 <td>@item.Name</td>
-                <td>@Html.DisplayFor(modelItem => item.Cuit, "Cuit")</td>
+                <td class="cell-mono">@Html.DisplayFor(modelItem => item.Cuit, "Cuit")</td>
                 <td>@item.CompanyName</td>
-                <td>@item.ClientType.Name</td>
-                <td>@CurrencyFormatting.Format(item.Account)</td>
+                <td><span class="client-type">@item.ClientType?.Name</span></td>
+                <td class="text-end"><span class="client-balance">@CurrencyFormatting.Format(item.Account)</span></td>
                 <td>
-                    <div class="btn-group" role="group">
-                        <a class="btn btn-primary" href="@Url.Action("Details", "Client", new { id = item.Id })"><i class="bi bi-info-circle me-1"></i> Detalle</a>
-                    
-                        @{
-                            if(User.IsInRole("Administrador"))
-                            {
-                            
-                                <a class="btn btn-dark" href="#" data-bs-toggle="modal" data-bs-target="#editClientModal" data-id="@item.Id"><i class="bi bi-pencil-square me-1"></i> Editar</a>
-                                <button type="button" class="btn btn-danger" onclick="showDeleteConfirmation(@item.Id)"><i class="bi bi-x me-1"></i> Eliminar</button>
-                                <form id="deleteForm-@item.Id" method="post" asp-action="Delete" asp-route-id="@item.Id" style="display:none;">
-                                    @Html.AntiForgeryToken()
-                                </form>
-                            
-                            }
+                    <div class="client-row-actions" role="group" aria-label="Acciones para @item.Name @item.Surname">
+                        <a class="btn btn-primary btn-sm" asp-action="Details" asp-route-id="@item.Id">
+                            <i class="bi bi-eye" aria-hidden="true"></i> Detalle
+                        </a>
+                        @if (User.IsInRole("Administrador") || User.IsInRole("SuperUser"))
+                        {
+                            <a class="btn btn-light btn-sm" href="#" data-bs-toggle="modal" data-bs-target="#editClientModal" data-id="@item.Id">
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                            </a>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="showDeleteConfirmation(@item.Id)">
+                                <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                            </button>
+                            <form id="deleteForm-@item.Id" method="post" asp-action="Delete" asp-route-id="@item.Id" style="display:none;">
+                                @Html.AntiForgeryToken()
+                            </form>
                         }
                     </div>
                 </td>

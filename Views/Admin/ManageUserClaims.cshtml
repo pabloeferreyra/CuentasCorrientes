@@ -1,27 +1,67 @@
-﻿@model UserClaims
+@model UserClaims
+@{
+    ViewData["Title"] = "Permisos del usuario";
+}
 
-<form method="post">
-    <div class="card">
-        <div class="card-header">
-            <h2>Manage User Claims</h2>
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Administración · Usuarios</p>
+            <h1 class="page-title">Permisos del usuario</h1>
+            <p class="page-subtitle">Marcá los permisos adicionales que debe tener esta cuenta.</p>
         </div>
-        <div class="card-body">
-            @for (int i = 0; i < Model.Claims.Count; i++)
-            {
-                <div class="form-check m-1">
-                    <input type="hidden" asp-for="@Model.Claims[i].ClaimType" />
-                    <input asp-for="@Model.Claims[i].IsSelected" class="form-check-input" />
-                    <label class="form-check-label" asp-for="@Model.Claims[i].IsSelected">
-                        @Model.Claims[i].ClaimType
-                    </label>
+        <div class="page-actions">
+            <a asp-action="EditUser" asp-route-id="@Model.UserId" class="btn btn-light">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al usuario
+            </a>
+        </div>
+    </header>
+
+    <form method="post">
+        <input type="hidden" asp-for="UserId" />
+        <section class="surface-card" aria-labelledby="claimsFormTitle">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-head__title" id="claimsFormTitle">Permisos disponibles</h2>
+                    <p class="card-head__hint">Seleccioná los permisos que correspondan al usuario.</p>
                 </div>
-            }
-            <div asp-validation-summary="All" class="text-danger"></div>
-        </div>
-        <div class="card-footer">
-            <input type="submit" value="Update" class="btn btn-primary" style="width:auto" />
-            <a asp-action="EditUser" asp-route-id="@Model.UserId" class="btn btn-primary"
-               style="width:auto">Cancel</a>
-        </div>
-    </div>
-</form>
+                <span class="badge-soft">@Model.Claims.Count permisos</span>
+            </div>
+
+            <div class="card-body-rs">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                @if (Model.Claims.Any())
+                {
+                    <div class="claim-list">
+                        @for (int i = 0; i < Model.Claims.Count; i++)
+                        {
+                            <div class="form-check">
+                                <input type="hidden" asp-for="@Model.Claims[i].ClaimType" />
+                                <input asp-for="@Model.Claims[i].IsSelected" class="form-check-input" />
+                                <label class="form-check-label" asp-for="@Model.Claims[i].IsSelected">
+                                    @Model.Claims[i].ClaimType
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state py-4">
+                        <span class="empty-state__icon"><i class="bi bi-shield" aria-hidden="true"></i></span>
+                        <h3 class="empty-state__title">No hay permisos disponibles</h3>
+                        <p class="empty-state__text">El sistema no tiene claims configurados.</p>
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <a asp-action="EditUser" asp-route-id="@Model.UserId" class="btn btn-light">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar permisos
+                </button>
+            </div>
+        </section>
+    </form>
+</section>

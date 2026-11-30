@@ -1,97 +1,211 @@
-﻿@model Client
+@model Client
 @{
-    ViewData["Title"] = "Clientes";
+    ViewData["Title"] = "Detalle del cliente";
+    var accounts = Model.CurrentAccounts?.ToList() ?? new List<CurrentAccounts>();
+    var consolidatedBalance = accounts.Sum(account => account.Debt);
+    Func<string?, char> firstChar = value =>
+        string.IsNullOrWhiteSpace(value) ? '?' : value.Trim()[0];
+    var initials = string.Concat(firstChar(Model.Name), firstChar(Model.Surname)).ToUpperInvariant();
+    var displayName = string.Join(", ", new[] { Model.Surname, Model.Name }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
-<div>
-    <h4>Cliente @Model.CompanyName</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.Surname)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.Surname)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.Cuit)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.Cuit)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.Address)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.Address)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.CompanyName)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.CompanyName)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.Email)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.Email)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.Telephone)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.Telephone)
-        </dd>
-        <dt class = "col-2">
-            @Html.DisplayNameFor(model => model.ClientType)
-        </dt>
-        <dd class = "col-4">
-            @Html.DisplayFor(model => model.ClientType.Name)
-        </dd>
-    </dl>
-</div>
-<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
-    Nueva Cuenta Corriente
-</button>
+
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Operaciones · Clientes</p>
+            <h1 class="page-title">Detalle del cliente</h1>
+            <p class="page-subtitle">Datos personales, información fiscal y cuentas corrientes asociadas.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-light" asp-action="Index">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a clientes
+            </a>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva cuenta corriente
+            </button>
+        </div>
+    </header>
+
+    <div class="identity-banner">
+        <span class="identity-banner__avatar" aria-hidden="true">@initials</span>
+        <div class="identity-banner__main">
+            <p class="identity-banner__eyebrow">Cliente</p>
+            <h2 class="identity-banner__name">@(string.IsNullOrWhiteSpace(displayName) ? "Cliente sin nombre" : displayName)</h2>
+            <div class="identity-banner__meta">
+                <span><i class="bi bi-building" aria-hidden="true"></i> @(string.IsNullOrWhiteSpace(Model.CompanyName) ? "Sin identificador" : Model.CompanyName)</span>
+                <span><i class="bi bi-credit-card-2-front" aria-hidden="true"></i> <span class="mono">@(string.IsNullOrWhiteSpace(Model.Cuit) ? "CUIT sin informar" : Model.Cuit)</span></span>
+                <span><i class="bi bi-tag" aria-hidden="true"></i> @(Model.ClientType?.Name ?? "Sin tipo")</span>
+            </div>
+        </div>
+        <div class="identity-banner__actions">
+            @if (!string.IsNullOrWhiteSpace(Model.Email))
+            {
+                <a class="btn btn-outline-light" href="mailto:@Model.Email">
+                    <i class="bi bi-envelope" aria-hidden="true"></i> Enviar correo
+                </a>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Telephone))
+            {
+                <a class="btn btn-outline-light" href="tel:@Model.Telephone">
+                    <i class="bi bi-telephone" aria-hidden="true"></i> Llamar
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <section class="surface-card" aria-labelledby="clientDataTitle">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-head__title" id="clientDataTitle">Información del cliente</h2>
+                    <p class="card-head__hint">Datos registrados en el sistema.</p>
+                </div>
+            </div>
+            <div class="card-body-rs">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-item__label">Apellido</span>
+                        <span class="info-item__value">@(Model.Surname ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Nombre</span>
+                        <span class="info-item__value">@(Model.Name ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">CUIT</span>
+                        <span class="info-item__value info-item__value--mono">@Html.DisplayFor(model => model.Cuit, "Cuit")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Tipo de cliente</span>
+                        <span class="info-item__value">@(Model.ClientType?.Name ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Identificador / Empresa</span>
+                        <span class="info-item__value">@(Model.CompanyName ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Visibilidad</span>
+                        <span class="info-item__value">
+                            @if (Model.Administrative)
+                            {
+                                <span class="status-badge status-badge--warning">Solo administrador</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-badge--neutral">General</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Correo electrónico</span>
+                        <span class="info-item__value">
+                            @if (!string.IsNullOrWhiteSpace(Model.Email))
+                            {
+                                <a href="mailto:@Model.Email">@Model.Email</a>
+                            }
+                            else
+                            {
+                                <span>—</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Teléfono</span>
+                        <span class="info-item__value info-item__value--mono">@(Model.Telephone ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item__label">Dirección</span>
+                        <span class="info-item__value">@(Model.Address ?? "—")</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="detail-aside">
+            <section class="surface-card" aria-labelledby="accountSummaryTitle">
+                <div class="card-head">
+                    <h2 class="card-head__title" id="accountSummaryTitle">Resumen de cuentas</h2>
+                </div>
+                <div class="card-body-rs">
+                    <span class="account-card__label">Saldo consolidado</span>
+                    <p class="account-card__value @(consolidatedBalance < 0 ? "text-danger" : string.Empty)">
+                        @CurrencyFormatting.Format(consolidatedBalance)
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                        <span class="toolbar__hint">Cuentas corrientes</span>
+                        <span class="badge-soft">@accounts.Count</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="surface-card" aria-labelledby="accountActionsTitle">
+                <div class="card-head">
+                    <h2 class="card-head__title" id="accountActionsTitle">Acciones</h2>
+                </div>
+                <div class="detail-aside__body d-grid gap-2">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva cuenta corriente
+                    </button>
+                    <a class="btn btn-light" asp-action="Index">
+                        <i class="bi bi-people" aria-hidden="true"></i> Volver al listado
+                    </a>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="surface-card mt-4" aria-labelledby="accountsTitle">
+        <div class="card-head">
+            <div>
+                <h2 class="card-head__title" id="accountsTitle">Cuentas corrientes</h2>
+                <p class="card-head__hint">Accedé al detalle de movimientos o eliminá una cuenta.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva cuenta
+            </button>
+        </div>
+        <div class="table-responsive" id="currentAccountTableContainer">
+            @if (accounts.Any())
+            {
+                @await Html.PartialAsync("CurrentAccount/_CurrentAccountTable", accounts)
+            }
+            else
+            {
+                <div class="empty-state">
+                    <span class="empty-state__icon"><i class="bi bi-journal-x" aria-hidden="true"></i></span>
+                    <h3 class="empty-state__title">Este cliente todavía no tiene cuentas corrientes</h3>
+                    <p class="empty-state__text">Creá la primera cuenta para empezar a registrar movimientos.</p>
+                    <button type="button" class="btn btn-primary empty-state__action" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva cuenta corriente
+                    </button>
+                </div>
+            }
+        </div>
+    </section>
+</section>
+
 <div class="modal fade" id="CreateCurrentAccountModal" tabindex="-1" aria-labelledby="CreateCurrentAccountModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="CreateCurrentAccountModalLabel">Nueva Cuenta Corriente</h5>
+                <div>
+                    <h2 class="modal-title" id="CreateCurrentAccountModalLabel">Nueva cuenta corriente</h2>
+                    <p class="card-head__hint mb-0">La cuenta quedará asociada a @displayName.</p>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                @await Html.PartialAsync("CurrentAccount/_Create", new CurrentAccounts{ClientId = Model.Id})
+                @await Html.PartialAsync("CurrentAccount/_Create", new CurrentAccounts { ClientId = Model.Id })
             </div>
         </div>
     </div>
 </div>
-@if (Model.CurrentAccounts != null && Model.CurrentAccounts.Any())
-{
-    <h5>Cuentas Corrientes</h5>
-    <div class="table-responsive">
-        @await Html.PartialAsync("CurrentAccount/_CurrentAccountTable", Model.CurrentAccounts)
-    </div>
-}
-else
-{
-    <p>No hay cuentas corrientes asociadas a este cliente.</p>
-}
-<div>
-    <a type="button" class="btn btn-primary" asp-action="Index">Volver</a>
-</div>
 
 <div class="modal fade" id="editCurrentAccountModal" tabindex="-1" aria-labelledby="editCurrentAccountModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editCurrentAccountModalLabel">Editar Cuenta Corriente</h5>
+                <h2 class="modal-title" id="editCurrentAccountModalLabel">Editar cuenta corriente</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
@@ -105,61 +219,64 @@ else
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script>
         $(function () {
-            function bindSortLinks() {
-                $('.sort-link').off('click').on('click', function (e) {
-                    e.preventDefault();
-                    var url = $(this).attr('href');
-                    $.get(url, function (data) {
-                        $('#currentAccountTableContainer').html(data);
-                        bindSortLinks();
-                    });
-                });
+            function reloadTable() {
+                window.location.reload();
             }
-            bindSortLinks();
 
             window.showDeleteConfirmation = function (id) {
-                if (confirm('¿Estás seguro de que deseas eliminar esta cuenta corriente?')) {
-                    $.ajax({
+                if (!confirm('¿Estás seguro de que deseas eliminar esta cuenta corriente?')) {
+                    return;
+                }
+
+                $.ajax({
                     type: 'POST',
                     url: $('#deleteForm-' + id).attr('action'),
                     data: $('#deleteForm-' + id).serialize(),
                     success: function () {
-                        reloadTable();
+                        if (window.showToast) {
+                            window.showToast('Cuenta corriente eliminada correctamente.', 'success');
+                        }
+                        setTimeout(reloadTable, 400);
                     },
                     error: function () {
-                        alert('Error al eliminar la cuenta corriente.');
+                        if (window.showToast) {
+                            window.showToast('No se pudo eliminar la cuenta corriente.', 'error');
+                        } else {
+                            alert('Error al eliminar la cuenta corriente.');
+                        }
                     }
                 });
-                }
             };
 
-            // Crear cuenta corriente
             $('#CreateCurrentAccountModal').on('shown.bs.modal', function () {
-                    $(this).find('form')[0]?.reset();
+                $(this).find('form')[0]?.reset();
             });
+
             $('#CreateCurrentAccountModal').on('submit', 'form', function (e) {
-                debugger    
                 e.preventDefault();
-                var form = $('#__AjaxAntiForgeryForm');
-                var token = $('input[name="__RequestVerificationToken"]', form).val();
-                let formData = $("#createCurrentAccountForm").serialize();
+                var formData = $('#createCurrentAccountForm').serialize();
                 $.ajax({
                     type: 'POST',
                     url: '/CurrentAccount/Create',
-                    header: token,
                     contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
                     data: formData,
                     success: function () {
                         $('#CreateCurrentAccountModal').modal('hide');
-                        reloadTable();
+                        if (window.showToast) {
+                            window.showToast('Cuenta corriente creada correctamente.', 'success');
+                        }
+                        setTimeout(reloadTable, 400);
                     },
                     error: function () {
-                        alert('Error al crear la cuenta corriente.');
+                        if (window.showToast) {
+                            window.showToast('No se pudo crear la cuenta corriente.', 'error');
+                        } else {
+                            alert('Error al crear la cuenta corriente.');
+                        }
                     }
                 });
             });
 
-            // Editar cuenta corriente
             $('#currentAccountTableContainer').on('click', '.edit-link', function (e) {
                 e.preventDefault();
                 var url = $(this).attr('href');
@@ -168,6 +285,7 @@ else
                     $('#editCurrentAccountModal').modal('show');
                 });
             });
+
             $('#editCurrentAccountModal').on('submit', 'form', function (e) {
                 e.preventDefault();
                 var form = $(this);
@@ -177,45 +295,45 @@ else
                     data: form.serialize(),
                     success: function () {
                         $('#editCurrentAccountModal').modal('hide');
-                        reloadTable();
+                        if (window.showToast) {
+                            window.showToast('Cuenta corriente actualizada correctamente.', 'success');
+                        }
+                        setTimeout(reloadTable, 400);
                     },
                     error: function () {
-                        alert('Error al editar la cuenta corriente.');
+                        if (window.showToast) {
+                            window.showToast('No se pudo actualizar la cuenta corriente.', 'error');
+                        } else {
+                            alert('Error al editar la cuenta corriente.');
+                        }
                     }
                 });
             });
 
-            // Eliminar cuenta corriente
             $('#currentAccountTableContainer').on('click', '.delete-link', function (e) {
                 e.preventDefault();
-                if (confirm('¿Estás seguro de que quieres eliminar esta cuenta corriente?')) {
-                    var url = $(this).attr('href');
-                    $.ajax({
-                        type: 'POST',
-                        url: url,
-                        success: function () {
-                            reloadTable();
-                        },
-                        error: function () {
+                if (!confirm('¿Estás seguro de que quieres eliminar esta cuenta corriente?')) {
+                    return;
+                }
+
+                var form = $(this).closest('form');
+                $.ajax({
+                    type: 'POST',
+                    url: form.attr('action'),
+                    data: form.serialize(),
+                    success: function () {
+                        if (window.showToast) {
+                            window.showToast('Cuenta corriente eliminada correctamente.', 'success');
+                        }
+                        setTimeout(reloadTable, 400);
+                    },
+                    error: function () {
+                        if (window.showToast) {
+                            window.showToast('No se pudo eliminar la cuenta corriente.', 'error');
+                        } else {
                             alert('Error al eliminar la cuenta corriente.');
                         }
-                    });
-                }
-            });
-
-            // Recargar tabla
-            function reloadTable() {
-                var clientId = '@Model.Id';
-                window.location.href = '@Url.Action("Details", "Client")' + '?id=' + clientId;
-            }
-
-            // Ordenar tabla
-            $('#currentAccountTableContainer').on('click', '.sort-link', function (e) {
-                e.preventDefault();
-                var url = $(this).attr('href');
-                $.get(url, function (data) {
-                    $('#currentAccountTableContainer').html(data);
-                    bindSortLinks();
+                    }
                 });
             });
         });

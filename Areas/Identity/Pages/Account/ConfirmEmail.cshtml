@@ -1,8 +1,12 @@
-﻿@page
+@page
 @model ConfirmEmailModel
 @{
-    ViewData["Title"] = "Confirm email";
+    ViewData["Title"] = "Confirmar correo";
 }
 
-<h1>@ViewData["Title"]</h1>
-<partial name="_StatusMessage" model="Model.StatusMessage" />
+<div class="status-page text-center">
+    <span class="status-page__icon"><i class="bi bi-envelope-check" aria-hidden="true"></i></span>
+    <h1>Confirmar correo electrónico</h1>
+    <partial name="_StatusMessage" model="Model.StatusMessage" />
+    <a class="btn btn-primary mt-3" asp-area="Identity" asp-page="/Account/Login">Ir al ingreso</a>
+</div>

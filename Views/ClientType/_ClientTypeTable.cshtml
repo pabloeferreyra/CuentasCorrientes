@@ -1,37 +1,57 @@
-﻿@model IEnumerable<ClientType>
+@model IEnumerable<ClientType>
+@{
+    var clientTypes = Model?.ToList() ?? new List<ClientType>();
+    var sortOrder = ViewBag.SortOrder as string ?? string.Empty;
+}
 
-<table class="table" id="clientTypeTable">
-    <thead>
-        <tr>
-            <th>
-                <a href="@Url.Action("Index", new { sortOrder = ViewBag.SortOrder == "Name" ? "Name_desc" : "Name" })" class="link-dark link-underline-opacity-0" data-sort="Name">
-                    @Html.DisplayNameFor(model => model.Name)
-                    @(ViewBag.SortOrder?.StartsWith("Name") == true ? (ViewBag.SortOrder.EndsWith("_desc") ? " ▼" : " ▲") : "")
-                </a>
-            </th>
-            <th>
-                <a href="@Url.Action("Index", new { sortOrder = ViewBag.SortOrder == "Description" ? "Description_desc" : "Description" })" class="link-dark link-underline-opacity-0" data-sort="Description">
-                    @Html.DisplayNameFor(model => model.Description)
-                    @(ViewBag.SortOrder?.StartsWith("Description") == true ? (ViewBag.SortOrder.EndsWith("_desc") ? " ▼" : " ▲") : "")
-                </a>
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody id="clientTypeTableBody">
-        @foreach (var item in Model)
-        {
+@if (!clientTypes.Any())
+{
+    <div class="empty-state">
+        <span class="empty-state__icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
+        <h3 class="empty-state__title">Todavía no hay tipos de cliente</h3>
+        <p class="empty-state__text">Creá el primero para poder clasificar a los clientes del padrón.</p>
+    </div>
+}
+else
+{
+    <table class="table data-table mb-0" id="clientTypeTable">
+        <caption class="visually-hidden">Tipos de cliente disponibles</caption>
+        <thead>
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.Name)</td>
-                <td>@Html.DisplayFor(modelItem => item.Description)</td>
-                <td>
-                    <a class="btn btn-dark" href="#" data-bs-toggle="modal" data-bs-target="#editClientTypeModal" data-id="@item.Id">Editar</a>
-                    <button type="button" class="btn btn-danger" onclick="showDeleteConfirmation(@item.Id)">Eliminar</button>
-                    <form id="deleteForm-@item.Id" method="post" asp-action="Delete" asp-route-id="@item.Id" style="display:none;">
-                        @Html.AntiForgeryToken()
-                    </form>
-                </td>
+                <th scope="col">
+                    <a class="sort-link" href="@Url.Action("Index", new { sortOrder = sortOrder == "Name" ? "Name_desc" : "Name" })">
+                        @Html.DisplayNameFor(model => model.Name)<span aria-hidden="true">@(sortOrder == "Name" ? " ▲" : sortOrder == "Name_desc" ? " ▼" : "")</span>
+                    </a>
+                </th>
+                <th scope="col">
+                    <a class="sort-link" href="@Url.Action("Index", new { sortOrder = sortOrder == "Description" ? "Description_desc" : "Description" })">
+                        @Html.DisplayNameFor(model => model.Description)<span aria-hidden="true">@(sortOrder == "Description" ? " ▲" : sortOrder == "Description_desc" ? " ▼" : "")</span>
+                    </a>
+                </th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in clientTypes)
+            {
+                <tr>
+                    <td class="cell-title">@item.Name</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Description) ? "Sin descripción" : item.Description)</td>
+                    <td>
+                        <div class="table-actions" role="group" aria-label="Acciones para @item.Name">
+                            <a class="btn btn-light btn-sm" href="#" data-bs-toggle="modal" data-bs-target="#editClientTypeModal" data-id="@item.Id">
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                            </a>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="showDeleteConfirmation(@item.Id)">
+                                <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                            </button>
+                            <form id="deleteForm-@item.Id" method="post" asp-action="Delete" asp-route-id="@item.Id" style="display:none;">
+                                @Html.AntiForgeryToken()
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

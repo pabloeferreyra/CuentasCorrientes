@@ -1,54 +1,89 @@
-﻿@model Client
+@model Client
 
-<form asp-action="Edit" id="editClientForm">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="form-group">
-        <label asp-for="Name" class="control-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Surname" class="control-label"></label>
-        <input asp-for="Surname" class="form-control" />
-        <span asp-validation-for="Surname" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Cuit" class="control-label"></label>
-        <input asp-for="Cuit" class="form-control" />
-        <span asp-validation-for="Cuit" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Address" class="control-label"></label>
-        <input asp-for="Address" class="form-control" />
-        <span asp-validation-for="Address" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="CompanyName" class="control-label"></label>
-        <input asp-for="CompanyName" class="form-control" />
-        <span asp-validation-for="CompanyName" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Email" class="control-label"></label>
-        <input asp-for="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Telephone" class="control-label"></label>
-        <input asp-for="Telephone" class="form-control" />
-        <span asp-validation-for="Telephone" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="ClientTypeId" class="control-label">Tipo Cliente</label>
-        <select asp-for="ClientTypeId" class="form-select" asp-items="ViewBag.ClientTypes"></select>
-        <span asp-validation-for="ClientTypeId" class="text-danger"></span>
+<form asp-action="Edit" id="editClientForm" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-section">
+        <div class="form-section__head">
+            <span class="form-section__icon"><i class="bi bi-person" aria-hidden="true"></i></span>
+            <div>
+                <h3 class="form-section__title">Datos personales</h3>
+                <p class="form-section__hint">Actualizá el nombre, apellido o identificador del cliente.</p>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="Name" class="form-label">Nombre</label>
+                <input asp-for="Name" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Surname" class="form-label">Apellido</label>
+                <input asp-for="Surname" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="Surname" class="field-error"></span>
+            </div>
+            <div class="form-group form-group--full">
+                <label asp-for="CompanyName" class="form-label">Identificador / Empresa</label>
+                <input asp-for="CompanyName" class="form-control" autocomplete="organization" />
+                <span asp-validation-for="CompanyName" class="field-error"></span>
+            </div>
+        </div>
     </div>
 
-    <div class="modal-footer form-group">
-        <input type="submit" value="Ingresar" class="btn btn-primary" />
+    <div class="form-section">
+        <div class="form-section__head">
+            <span class="form-section__icon"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <div>
+                <h3 class="form-section__title">Información fiscal y comercial</h3>
+                <p class="form-section__hint">Datos usados en comprobantes, balances y reportes.</p>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="Cuit" class="form-label">CUIT</label>
+                <input asp-for="Cuit" class="form-control" inputmode="numeric" autocomplete="off" />
+                <span asp-validation-for="Cuit" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ClientTypeId" class="form-label">Tipo de cliente</label>
+                <select asp-for="ClientTypeId" class="form-select" asp-items="ViewBag.ClientTypes"></select>
+                <span asp-validation-for="ClientTypeId" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__head">
+            <span class="form-section__icon"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+            <div>
+                <h3 class="form-section__title">Contacto</h3>
+                <p class="form-section__hint">Medios de contacto y domicilio del cliente.</p>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="Email" class="form-label">Correo electrónico</label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Telephone" class="form-label">Teléfono</label>
+                <input asp-for="Telephone" class="form-control" type="tel" autocomplete="tel" />
+                <span asp-validation-for="Telephone" class="field-error"></span>
+            </div>
+            <div class="form-group form-group--full">
+                <label asp-for="Address" class="form-label">Dirección</label>
+                <input asp-for="Address" class="form-control" autocomplete="street-address" />
+                <span asp-validation-for="Address" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar cambios
+        </button>
     </div>
 </form>
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}

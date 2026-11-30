@@ -1,31 +1,48 @@
-﻿@model Microsoft.AspNetCore.Identity.IdentityRole
-
+@model Microsoft.AspNetCore.Identity.IdentityRole
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Nuevo rol";
 }
-<hr />
-<div class="card">
-    <div class="card-header">
-        <h1>Create Role</h1>
-    </div>
-    <form method="post">
-        <div class="card-body">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-        </div>
-        <div class="card-footer">
-            <button type="submit" class="btn btn-primary">Create</button>
-            <a asp-action="ListRoles" class="btn btn-outline-warning">Cancel</a>
-        </div>
-    </form>
 
-</div>
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Administración · Roles</p>
+            <h1 class="page-title">Nuevo rol</h1>
+            <p class="page-subtitle">Creá un rol para agrupar permisos y asignarlo a los usuarios.</p>
+        </div>
+        <div class="page-actions">
+            <a asp-action="ListRoles" class="btn btn-light">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a roles
+            </a>
+        </div>
+    </header>
+
+    <section class="surface-card admin-form" aria-labelledby="createRoleTitle">
+        <div class="card-head">
+            <h2 class="card-head__title" id="createRoleTitle">Datos del rol</h2>
+        </div>
+        <div class="card-body-rs">
+            <form method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                <div class="form-group mb-4">
+                    <label asp-for="Name" class="form-label">Nombre del rol</label>
+                    <input asp-for="Name" class="form-control" placeholder="Ej.: Auditor" autocomplete="off" />
+                    <span asp-validation-for="Name" class="field-error"></span>
+                    <p class="field-help">Usá un nombre claro y único para identificar el rol.</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Crear rol
+                    </button>
+                    <a asp-action="ListRoles" class="btn btn-light">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</section>
+
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

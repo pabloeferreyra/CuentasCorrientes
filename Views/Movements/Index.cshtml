@@ -1,94 +1,100 @@
-﻿@model IEnumerable<Movements>
-@{ 
-    ViewData["Title"]= $"Cuenta Corriente: { ViewBag.ClientName }";
-
-    Layout = "_Layout";
-    var sortOrder = Context.Request.Query["sortOrder"].ToString();
-    Func<string, string> sortLink = col => Url.Action("Index", new { sortOrder = sortOrder == col ? col + "_desc" : col }) ?? string.Empty;
+@model IEnumerable<Movements>
+@{
+    ViewData["Title"] = "Cuenta corriente";
+    var accountId = (int)(ViewBag.CurrentAccountId ?? 0);
+    var clientName = ViewBag.ClientName as string ?? "Cliente";
+    var movements = Model?.ToList() ?? new List<Movements>();
     var userId = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
-    var currentBalance = Model.Sum(m => m.Amount);        
-    var newMovement = new Movements { CurrentAccountId = ViewBag.CurrentAccountId, CreatedByUserId = userId, ModifiedByUserId = userId };
+    var currentBalance = movements.Sum(movement => movement.Amount);
+    var balanceClass = currentBalance >= 0 ? "balance-block__value--positive" : "balance-block__value--negative";
+    var newMovement = new Movements
+    {
+        CurrentAccountId = accountId,
+        CreatedByUserId = userId ?? string.Empty,
+        ModifiedByUserId = userId ?? string.Empty
+    };
 }
 
 @await Html.PartialAsync("_headerPrint")
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <h2 class="mb-1">@ViewData["Title"]</h2>
-                    <h5 class="text-muted">
-                        Saldo: 
-                        <span class="@(currentBalance >= 0 ? "text-success" : "text-danger")">
-                            @CurrencyFormatting.Format(currentBalance)
-                        </span>
-                    </h5>
-                </div>
-                
-                <div class="btn-group no-print" role="group">
-                    <button type="button" 
-                            class="btn btn-primary" 
-                            data-bs-toggle="modal" 
-                            data-bs-target="#CreateMovementModal"
-                            title="Agregar nuevo movimiento">
-                        <i class="bi bi-plus-circle me-1"></i> Agregar
-                    </button>
-                    
-                    <button class="btn btn-outline-secondary" 
-                            onclick="window.print()"
-                            title="Imprimir cuenta corriente">
-                        <i class="bi bi-printer"></i> Imprimir
-                    </button>
-                </div>
+<header class="page-header no-print">
+    <div class="page-header__main">
+        <p class="page-eyebrow">Operaciones · Movimientos</p>
+        <h1 class="page-title">Cuenta corriente</h1>
+        <p class="page-subtitle">Registrá y consultá los movimientos de la cuenta seleccionada.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-light" asp-controller="CurrentAccount" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver
+        </a>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()" title="Imprimir cuenta corriente">
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+        </button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateMovementModal">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar movimiento
+        </button>
+    </div>
+</header>
+
+<section class="account-hero" aria-labelledby="accountTitle">
+    <div class="account-hero__main">
+        <p class="account-hero__eyebrow">Cuenta corriente #@accountId</p>
+        <h2 class="account-hero__title" id="accountTitle">@clientName</h2>
+        <div class="account-hero__meta">
+            <span><i class="bi bi-list-ol" aria-hidden="true"></i> @movements.Count movimiento@(movements.Count == 1 ? string.Empty : "s")</span>
+            <span><i class="bi bi-hash" aria-hidden="true"></i> Identificador de cuenta @accountId</span>
+        </div>
+    </div>
+    <div class="balance-block">
+        <span class="balance-block__label">Saldo actual</span>
+        <p class="balance-block__value @balanceClass">@CurrencyFormatting.Format(currentBalance)</p>
+        <span class="balance-block__meta">Calculado sobre los movimientos registrados</span>
+    </div>
+</section>
+
+<div id="loadingIndicator" class="loading-state" style="display: none;">
+    <div class="spinner-border spinner-border-sm text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+    </div>
+    <span>Actualizando movimientos…</span>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                <span class="toast-message"></span>
             </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
         </div>
     </div>
 
-    <!-- Loading indicator -->
-    <div id="loadingIndicator" class="text-center p-3" style="display: none;">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Cargando...</span>
-        </div>
-    </div>
-
-    <!-- Toast container for notifications -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert">
-            <div class="d-flex">
-                <div class="toast-body">
-                    <i class="bi bi-check-circle me-2"></i>
-                    <span class="toast-message"></span>
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    <div id="errorToast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <span class="toast-message"></span>
             </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
         </div>
-        
-        <div id="errorToast" class="toast align-items-center text-white bg-danger border-0" role="alert">
-            <div class="d-flex">
-                <div class="toast-body">
-                    <i class="bi bi-exclamation-triangle me-2"></i>
-                    <span class="toast-message"></span>
-                </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Table container -->
-    <div class="table-responsive position-relative" id="movementsTableContainer">
-        @await Html.PartialAsync("_MovementTable", Model)
     </div>
 </div>
 
-<!-- Modal para crear movimiento -->
+<div class="table-shell">
+    <div class="table-responsive position-relative" id="movementsTableContainer">
+        @await Html.PartialAsync("_MovementTable", movements)
+    </div>
+</div>
+
 <div class="modal fade" id="CreateMovementModal" tabindex="-1" aria-labelledby="CreateMovementModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="CreateMovementModalLabel">
-                    <i class="bi bi-plus-circle me-2"></i>Nuevo Movimiento
-                </h5>
+                <div>
+                    <h2 class="modal-title" id="CreateMovementModalLabel">Nuevo movimiento</h2>
+                    <p class="card-head__hint mb-0">Registrá un ingreso o egreso en la cuenta #@accountId.</p>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
@@ -101,8 +107,6 @@
 @await Html.PartialAsync("_FooterGeneric")
 
 @section Scripts {
-    
-@{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
-   
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
     <script src="~/js/Movements.js"></script>
 }

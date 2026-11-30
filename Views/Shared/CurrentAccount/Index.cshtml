@@ -1,40 +1,75 @@
-﻿@model IEnumerable<CurrentAccounts>
+@model IEnumerable<CurrentAccounts>
 @{
-    ViewData["Title"] = "Cuentas Corrientes";
-    Layout = "_Layout";
-    var sortOrder = Context.Request.Query["sortOrder"].ToString();
-    Func<string, string> sortLink = col =>
-        Url.Action("Index", new { sortOrder = sortOrder == col ? col + "_desc" : col }) ?? string.Empty;
+    ViewData["Title"] = "Cuentas corrientes";
+    var accounts = Model?.ToList() ?? new List<CurrentAccounts>();
+    var totalBalance = accounts.Sum(account => account.Debt);
 }
 
-@if (User.IsInRole("SuperUser"))
-{
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
-        <i class="bi bi-plus-circle"></i> Nueva Cuenta Corriente
-    </button>
-}
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Operaciones</p>
+            <h1 class="page-title">Cuentas corrientes</h1>
+            <p class="page-subtitle">
+                Consultá las cuentas abiertas, su saldo actual y accedé al detalle de movimientos.
+            </p>
+        </div>
+        @if (User.IsInRole("SuperUser"))
+        {
+            <div class="page-actions">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#CreateCurrentAccountModal">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva cuenta corriente
+                </button>
+            </div>
+        }
+    </header>
 
-<!-- Modal para crear cuenta corriente -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <div class="surface-card account-card">
+                <span class="account-card__label">Cuentas listadas</span>
+                <p class="account-card__value">@accounts.Count</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="surface-card account-card">
+                <span class="account-card__label">Saldo consolidado</span>
+                <p class="account-card__value @(totalBalance < 0 ? "text-danger" : string.Empty)">
+                    @CurrencyFormatting.Format(totalBalance)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-shell">
+        <div class="table-responsive" id="currentAccountTableContainer">
+            @await Html.PartialAsync("CurrentAccount/_CurrentAccountTable", accounts)
+        </div>
+    </div>
+</section>
+
 <div class="modal fade" id="CreateCurrentAccountModal" tabindex="-1" aria-labelledby="CreateCurrentAccountModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="CreateCurrentAccountModalLabel">Nueva Cuenta Corriente</h5>
+                <div>
+                    <h2 class="modal-title" id="CreateCurrentAccountModalLabel">Nueva cuenta corriente</h2>
+                    <p class="card-head__hint mb-0">Asociá la cuenta a un cliente existente.</p>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                @await Html.PartialAsync("_Create", new CurrentAccounts())
+                @await Html.PartialAsync("CurrentAccount/_Create", new CurrentAccounts())
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal para editar cuenta corriente -->
 <div class="modal fade" id="editCurrentAccountModal" tabindex="-1" aria-labelledby="editCurrentAccountModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editCurrentAccountModalLabel"><i class="bi bi-pencil-square me-1"></i> Editar Cuenta Corriente</h5>
+                <h2 class="modal-title" id="editCurrentAccountModalLabel">Editar cuenta corriente</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
@@ -44,12 +79,7 @@
     </div>
 </div>
 
-<div class="table-responsive" id="currentAccountTableContainer">
-    @await Html.PartialAsync("_CurrentAccountTable", Model)
-</div>
-
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script src="~/js/CurrentAccount.js"></script>
 }
-

@@ -1,21 +1,25 @@
-﻿@page
+@page
 @model LogoutModel
 @{
-    ViewData["Title"] = "Log out";
+    ViewData["Title"] = "Cerrar sesión";
 }
 
-<header>
-    <h1>@ViewData["Title"]</h1>
-    @{
-        if (User.Identity?.IsAuthenticated ?? false)
-        {
-            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Click para salir</button>
-            </form>
-        }
-        else
-        {
-            <p>Saliste correctamente.</p>
-        }
+<div class="status-page text-center">
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <span class="status-page__icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+        <h1>Cerrar sesión</h1>
+        <p class="manage-panel__hint">¿Querés salir de tu cuenta en este dispositivo?</p>
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+            <button type="submit" class="btn btn-primary">Sí, cerrar sesión</button>
+        </form>
     }
-</header>
+    else
+    {
+        <span class="status-page__icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+        <h1>Sesión cerrada</h1>
+        <p class="manage-panel__hint">Saliste correctamente del sistema.</p>
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Volver a ingresar</a>
+    }
+</div>

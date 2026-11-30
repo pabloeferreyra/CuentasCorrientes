@@ -1,36 +1,59 @@
-﻿@model IEnumerable<CurrentAccounts>
+@model IEnumerable<CurrentAccounts>
+@{
+    var accounts = Model?.ToList() ?? new List<CurrentAccounts>();
+}
 
-<table class="table" id="currentAccountTable">
-    <thead>
-        <tr>
-            <th>Saldo</th>
-            <th>Fecha</th>
-            <th>Descripcion</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
+@if (!accounts.Any())
+{
+    <div class="empty-state">
+        <span class="empty-state__icon"><i class="bi bi-journal-x" aria-hidden="true"></i></span>
+        <h3 class="empty-state__title">No hay cuentas corrientes para mostrar</h3>
+        <p class="empty-state__text">Cuando se cree una cuenta corriente, aparecerá en este listado.</p>
+    </div>
+}
+else
+{
+    <table class="table data-table mb-0" id="currentAccountTable">
+        <caption class="visually-hidden">Cuentas corrientes con saldo y fecha</caption>
+        <thead>
             <tr>
-                <td>@CurrencyFormatting.Format(item.Debt)</td>
-                <td>@item.Date.ToShortDateString()</td>
-                <td>@item.Description</td>
-                <td>
-                    <div class="d-flex gap-2">
-                        <a asp-action="Index" asp-controller="Movements" asp-route-id="@item.Id" class="btn btn-primary">
-                            Movimientos
-                        </a>
-                    @if (User.IsInRole("Administrador"))
-                    {
-                        <form id="deleteForm-@item.Id" asp-action="Delete" asp-controller="CurrentAccount" method="post">
-                            <input type="hidden" name="id" value="@item.Id" />
-                                   <button type="button" class="btn btn-danger delete-link" onclick="showDeleteConfirmation(@item.Id)"><i class="bi bi-x me-1"></i> Eliminar</button>
-                        </form>     
-                    }
-                    </div>
-                </td>
+                <th scope="col">Saldo</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Descripción</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in accounts)
+            {
+                <tr>
+                    <td><span class="account-balance @(item.Debt < 0 ? "account-balance--negative" : string.Empty)">@CurrencyFormatting.Format(item.Debt)</span></td>
+                    <td class="cell-mono">@item.Date.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Description) ? "Sin descripción" : item.Description)</td>
+                    <td>
+                        <div class="table-actions" role="group" aria-label="Acciones de la cuenta corriente">
+                            <a asp-action="Index" asp-controller="Movements" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
+                                <i class="bi bi-list-ul" aria-hidden="true"></i> Movimientos
+                            </a>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("SuperUser"))
+                            {
+                                <a class="btn btn-light btn-sm edit-link" href="@Url.Action("Edit", "CurrentAccount", new { id = item.Id })">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                                </a>
+                            }
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <form id="deleteForm-@item.Id" asp-action="Delete" asp-controller="CurrentAccount" method="post">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="button" class="btn btn-outline-danger btn-sm delete-link">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

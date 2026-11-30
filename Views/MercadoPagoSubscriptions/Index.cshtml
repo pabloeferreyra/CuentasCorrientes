@@ -2,74 +2,206 @@
 @{
     ViewData["Title"] = "Suscripción";
     var culture = System.Globalization.CultureInfo.GetCultureInfo("es-AR");
+    var monthlyAmount = (decimal)ViewBag.MonthlyAmount;
+    var currency = ViewBag.CurrencyId as string ?? "ARS";
+    var ongoingSubscription = Model.FirstOrDefault(subscription => subscription.Status is "pending" or "authorized");
+    var canManage = User.IsInRole("Administrador") || User.IsInRole("SuperUser");
+
+    string StatusLabel(string status) => status switch
+    {
+        "authorized" => "Activa",
+        "pending" => "Pendiente",
+        "paused" => "Pausada",
+        "cancelled" => "Cancelada",
+        "creation_failed" => "Error de creación",
+        "creating" => "Creando",
+        _ => string.IsNullOrWhiteSpace(status) ? "Sin estado" : status
+    };
+    string StatusClass(string status) => status switch
+    {
+        "authorized" => "status-badge--success",
+        "pending" => "status-badge--warning",
+        "paused" => "status-badge--info",
+        "cancelled" => "status-badge--danger",
+        "creation_failed" => "status-badge--danger",
+        _ => "status-badge--neutral"
+    };
 }
 
-<h1>Suscripción a Cuentas Corrientes</h1>
-@if (User.IsInRole("Administrador") || User.IsInRole("SuperUser"))
-{
-    <p>Precio: <strong>@(((decimal)ViewBag.MonthlyAmount).ToString("N2", culture)) @ViewBag.CurrencyId por mes</strong></p>
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Gestión</p>
+            <h1 class="page-title">Suscripción</h1>
+            <p class="page-subtitle">Gestioná el plan mensual de Cuentas Corrientes y consultá el estado de tus pagos.</p>
+        </div>
+    </header>
 
     @if (TempData["SubscriptionError"] is string error)
     {
-        <div class="alert alert-danger" role="alert">@error</div>
+        <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> @error
+        </div>
     }
     @if (TempData["SubscriptionMessage"] is string message)
     {
-        <div class="alert alert-info" role="status">@message</div>
+        <div class="alert alert-info" role="status">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> @message
+        </div>
     }
 
-    @if (!Model.Any(subscription => subscription.Status is "pending"))
+    <div class="plan-card">
+        <div class="plan-card__main">
+            <p class="plan-card__eyebrow">Plan mensual</p>
+            <h2 class="plan-card__title">Cuentas Corrientes</h2>
+            <p class="plan-card__text">
+                Acceso completo a clientes, cuentas corrientes, movimientos, balances e impresión de comprobantes.
+            </p>
+        </div>
+        <div class="plan-card__price">
+            <span class="plan-card__amount">@monthlyAmount.ToString("N2", culture)</span>
+            <span class="plan-card__period">@currency por mes</span>
+        </div>
+    </div>
+
+    @if (canManage)
     {
-        <form asp-action="Subscribe" method="post">
-            <div class="mb-3">
-                <label for="payerEmail" class="form-label">Correo asociado a tu cuenta de Mercado Pago</label>
-                <input id="payerEmail" name="payerEmail" type="email" class="form-control" autocomplete="email" required />
+        <div class="row g-4 mt-1">
+            <div class="col-lg-7">
+                <section class="surface-card" aria-labelledby="subscribeTitle">
+                    <div class="card-head">
+                        <div>
+                            <h2 class="card-head__title" id="subscribeTitle">Iniciar suscripción</h2>
+                            <p class="card-head__hint">El alta queda pendiente hasta que confirmes el pago en Mercado Pago.</p>
+                        </div>
+                    </div>
+                    <div class="card-body-rs">
+                        @if (ongoingSubscription is null)
+                        {
+                            <form asp-action="Subscribe" method="post" class="subscription-form">
+                                <div class="form-group mb-3">
+                                    <label for="payerEmail" class="form-label">Correo asociado a tu cuenta de Mercado Pago</label>
+                                    <input id="payerEmail" name="payerEmail" type="email" class="form-control"
+                                           autocomplete="email" placeholder="nombre@correo.com" required
+                                           aria-describedby="payerEmailHelp" />
+                                    <p class="field-help" id="payerEmailHelp">
+                                        Usá el mismo correo con el que vas a autorizar el débito en Mercado Pago.
+                                        No es necesariamente el correo de acceso al sistema.
+                                    </p>
+                                </div>
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Continuar a Mercado Pago
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="empty-state py-4">
+                                <span class="empty-state__icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                                <h3 class="empty-state__title">Ya existe una suscripción registrada</h3>
+                                <p class="empty-state__text">
+                                    Ya hay una suscripción pendiente o autorizada para esta cuenta. No se iniciará otro cobro.
+                                </p>
+                                <span class="status-badge @StatusClass(ongoingSubscription.Status) mt-2">@StatusLabel(ongoingSubscription.Status)</span>
+                            </div>
+                        }
+                    </div>
+                </section>
             </div>
-            <button class="btn btn-primary" type="submit">Continuar a Mercado Pago</button>
-        </form>
+
+            <div class="col-lg-5">
+                <section class="surface-card h-100" aria-labelledby="subscriptionInfoTitle">
+                    <div class="card-head">
+                        <h2 class="card-head__title" id="subscriptionInfoTitle">Cómo funciona</h2>
+                    </div>
+                    <div class="card-body-rs">
+                        <ul class="setup-list">
+                            <li>
+                                <i class="bi bi-1-circle" aria-hidden="true"></i>
+                                <span>Ingresá el correo de tu cuenta de Mercado Pago y continuá al checkout.</span>
+                            </li>
+                            <li>
+                                <i class="bi bi-2-circle" aria-hidden="true"></i>
+                                <span>Autorizá el débito mensual en Mercado Pago.</span>
+                            </li>
+                            <li>
+                                <i class="bi bi-3-circle" aria-hidden="true"></i>
+                                <span>El estado se confirma cuando Mercado Pago envía la notificación de la suscripción.</span>
+                            </li>
+                        </ul>
+                        <p class="toolbar__hint mt-3 mb-0">
+                            El importe y la moneda se configuran en el servidor. No compartas credenciales por correo.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
     }
-    else
+
+    @if (User.IsInRole("SuperUser"))
     {
-        <p>Ya hay una suscripción pendiente o autorizada. No se iniciará otro cobro para esta cuenta.</p>
-    }
-}
-@if (User.IsInRole("SuperUser"))
-{
-    @if (Model.Count > 0)
-    {
-        <h2 class="h4 mt-4">Historial</h2>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Usuario</th>
-                    <th>Fecha</th>
-                    <th>Importe mensual</th>
-                    <th>Estado</th>
-                    <th>Actualizado</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var subscription in Model)
-                {
-                    <tr>
-                        <td>@subscription.UserName</td>
-                        <td>@subscription.CreatedAt.ToLocalTime().ToString("g")</td>
-                        <td>@subscription.MonthlyAmount.ToString("N2", culture) @subscription.CurrencyId</td>
-                        <td>@subscription.Status</td>
-                        <td>@subscription.UpdatedAt.ToLocalTime().ToString("g")</td>
-                        <td>
-                            @if (!string.IsNullOrWhiteSpace(subscription.MercadoPagoId))
+        <section class="surface-card mt-4 subscription-history" aria-labelledby="historyTitle">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-head__title" id="historyTitle">Historial de suscripciones</h2>
+                    <p class="card-head__hint">Estado local sincronizado con Mercado Pago.</p>
+                </div>
+                <span class="badge-soft">@Model.Count registro@(Model.Count == 1 ? string.Empty : "s")</span>
+            </div>
+
+            @if (Model.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table data-table mb-0">
+                        <caption class="visually-hidden">Historial de suscripciones con estado e importe</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Usuario</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col" class="text-end">Importe mensual</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Actualizado</th>
+                                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var subscription in Model)
                             {
-                                <form asp-action="Refresh" method="post">
-                                    <input type="hidden" name="id" value="@subscription.Id" />
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit">Consultar Mercado Pago</button>
-                                </form>
+                                <tr>
+                                    <td class="cell-title">@subscription.UserName</td>
+                                    <td class="cell-mono">@subscription.CreatedAt.ToLocalTime().ToString("g", culture)</td>
+                                    <td class="text-end">
+                                        <span class="movement-amount movement-amount--debit">
+                                            @subscription.MonthlyAmount.ToString("N2", culture) @subscription.CurrencyId
+                                        </span>
+                                    </td>
+                                    <td><span class="status-badge @StatusClass(subscription.Status)">@StatusLabel(subscription.Status)</span></td>
+                                    <td class="cell-mono">@subscription.UpdatedAt.ToLocalTime().ToString("g", culture)</td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(subscription.MercadoPagoId))
+                                        {
+                                            <form asp-action="Refresh" method="post">
+                                                <input type="hidden" name="id" value="@subscription.Id" />
+                                                <button class="btn btn-outline-secondary btn-sm" type="submit">
+                                                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Consultar
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <span class="empty-state__icon"><i class="bi bi-credit-card" aria-hidden="true"></i></span>
+                    <h3 class="empty-state__title">Todavía no hay suscripciones registradas</h3>
+                    <p class="empty-state__text">Cuando se inicie una suscripción, aparecerá en este historial.</p>
+                </div>
+            }
+        </section>
     }
-}
+</section>

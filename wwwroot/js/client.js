@@ -60,18 +60,21 @@
         tbody.empty();
 
         if (pageRows.length === 0) {
-            let message = filteredTableRows.length === 0 ?
-                `No se encontraron clientes que coincidan con "<strong>${searchTerm}</strong>"` :
-                'No hay más resultados en esta página';
+            const hasSearch = searchTerm.trim() !== '';
+            const emptyCell = $('<td>').attr('colspan', '100%').addClass('p-0');
+            const emptyState = $('<div>').addClass('empty-state');
+            const emptyIcon = $('<span>').addClass('empty-state__icon')
+                .append($('<i>').addClass('bi bi-inbox').attr('aria-hidden', 'true'));
+            const emptyTitle = $('<h3>').addClass('empty-state__title')
+                .text(hasSearch ? 'Sin coincidencias' : 'Todavía no hay clientes para mostrar');
+            const emptyText = $('<p>').addClass('empty-state__text')
+                .text(hasSearch
+                    ? `No se encontraron clientes que coincidan con "${searchTerm}".`
+                    : 'Cuando se cree un cliente, aparecerá en este listado.');
 
-            tbody.append(`
-                <tr>
-                    <td colspan="100%" class="text-center text-muted py-4">
-                        <i class="fas fa-search"></i><br>
-                        ${message}
-                    </td>
-                </tr>
-            `);
+            emptyState.append(emptyIcon, emptyTitle, emptyText);
+            emptyCell.append(emptyState);
+            tbody.append($('<tr>').append(emptyCell));
         } else {
             pageRows.forEach(function (rowData) {
                 let displayRow = rowData.element.clone(true);
@@ -105,7 +108,7 @@
                     <ul class="pagination justify-content-center mt-3">
                         <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
                             <button class="page-link" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>
-                                <i class="fas fa-chevron-left"></i> <<
+                                <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior
                             </button>
                         </li>
             `;
@@ -161,7 +164,7 @@
             paginationHtml += `
                         <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
                             <button class="page-link" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>
-                                >> <i class="fas fa-chevron-right"></i>
+                                Siguiente <i class="bi bi-chevron-right" aria-hidden="true"></i>
                             </button>
                         </li>
                     </ul>

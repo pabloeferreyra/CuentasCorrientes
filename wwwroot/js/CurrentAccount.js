@@ -59,21 +59,38 @@
     });
 
     // Eliminar cuenta corriente
-    $('#currentAccountTableContainer').on('click', '.delete-link', function (e) {
-        e.preventDefault();
-        if (confirm('¿Estás seguro de que quieres eliminar esta cuenta corriente?')) {
-            var url = $(this).attr('href');
-            $.ajax({
-                type: 'POST',
-                url: url,
-                success: function () {
-                    reloadTable();
-                },
-                error: function () {
+    function deleteCurrentAccount(form) {
+        if (!confirm('¿Estás seguro de que quieres eliminar esta cuenta corriente?')) {
+            return;
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: form.attr('action'),
+            data: form.serialize(),
+            success: function () {
+                if (window.showToast) {
+                    window.showToast('Cuenta corriente eliminada correctamente.', 'success');
+                }
+                reloadTable();
+            },
+            error: function () {
+                if (window.showToast) {
+                    window.showToast('No se pudo eliminar la cuenta corriente.', 'error');
+                } else {
                     alert('Error al eliminar la cuenta corriente.');
                 }
-            });
-        }
+            }
+        });
+    }
+
+    window.showDeleteConfirmation = function (id) {
+        deleteCurrentAccount($('#deleteForm-' + id));
+    };
+
+    $('#currentAccountTableContainer').on('click', '.delete-link', function (e) {
+        e.preventDefault();
+        deleteCurrentAccount($(this).closest('form'));
     });
 
     // Recargar tabla

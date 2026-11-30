@@ -347,3 +347,119 @@
     window.showLoadingIndicator = window.showLoading;
 
 })();
+
+// ========== SHELL: SIDEBAR COLAPSABLE Y MENÚ MÓVIL ==========
+(function () {
+    'use strict';
+
+    var storageKey = 'rs-sidebar-collapsed';
+    var root = document.documentElement;
+
+    try {
+        if (window.localStorage.getItem(storageKey) === '1') {
+            root.classList.add('sidebar-collapsed');
+        }
+    } catch (error) {
+        // Almacenamiento no disponible: se usa el estado por defecto.
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var sidebar = document.getElementById('appSidebar');
+        if (!sidebar) {
+            return;
+        }
+
+        var body = document.body;
+        var mobileToggle = document.getElementById('sidebarMobileToggle');
+        var desktopToggle = document.getElementById('sidebarDesktopToggle');
+        var closeButton = document.getElementById('sidebarClose');
+        var backdrop = document.getElementById('sidebarBackdrop');
+        var mobileQuery = window.matchMedia('(max-width: 991.98px)');
+
+        function syncExpandedState() {
+            if (mobileToggle) {
+                mobileToggle.setAttribute('aria-expanded', body.classList.contains('sidebar-open') ? 'true' : 'false');
+            }
+
+            if (desktopToggle) {
+                desktopToggle.setAttribute('aria-expanded', root.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+                desktopToggle.setAttribute(
+                    'aria-label',
+                    root.classList.contains('sidebar-collapsed') ? 'Expandir menú lateral' : 'Contraer menú lateral'
+                );
+            }
+        }
+
+        function openMobileSidebar() {
+            body.classList.add('sidebar-open');
+            syncExpandedState();
+
+            var firstLink = sidebar.querySelector('a, button');
+            if (firstLink) {
+                firstLink.focus({ preventScroll: true });
+            }
+        }
+
+        function closeMobileSidebar(returnFocus) {
+            var wasOpen = body.classList.contains('sidebar-open');
+            body.classList.remove('sidebar-open');
+            syncExpandedState();
+
+            if (wasOpen && returnFocus !== false && mobileToggle && mobileQuery.matches) {
+                mobileToggle.focus({ preventScroll: true });
+            }
+        }
+
+        if (mobileToggle) {
+            mobileToggle.addEventListener('click', function () {
+                if (body.classList.contains('sidebar-open')) {
+                    closeMobileSidebar();
+                } else {
+                    openMobileSidebar();
+                }
+            });
+        }
+
+        if (closeButton) {
+            closeButton.addEventListener('click', function () {
+                closeMobileSidebar();
+            });
+        }
+
+        if (backdrop) {
+            backdrop.addEventListener('click', function () {
+                closeMobileSidebar();
+            });
+        }
+
+        if (desktopToggle) {
+            desktopToggle.addEventListener('click', function () {
+                root.classList.toggle('sidebar-collapsed');
+
+                try {
+                    window.localStorage.setItem(storageKey, root.classList.contains('sidebar-collapsed') ? '1' : '0');
+                } catch (error) {
+                    // Sin persistencia disponible.
+                }
+
+                syncExpandedState();
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && body.classList.contains('sidebar-open')) {
+                closeMobileSidebar();
+            }
+        });
+
+        mobileQuery.addEventListener('change', function (event) {
+            if (!event.matches) {
+                closeMobileSidebar(false);
+            }
+
+            syncExpandedState();
+        });
+
+        syncExpandedState();
+    });
+})();

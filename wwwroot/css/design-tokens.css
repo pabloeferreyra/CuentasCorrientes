@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Cuentas Corrientes RS — Design tokens
+   Fuente única de color, tipografía, espaciado y estados.
+   ========================================================================== */
+
+:root {
+  /* Marca Rincón Software */
+  --rs-navy: #07182b;
+  --rs-navy-soft: #0a2138;
+  --rs-deep-blue: #132b45;
+  --rs-primary: #1d5fbf;
+  --rs-primary-strong: #174a96;
+  --rs-primary-soft: #eaf3fc;
+  --rs-cyan: #0b87a8;
+  --rs-cyan-text: #0a6b86;
+  --rs-cyan-light: #67e9ff;
+  --rs-cyan-soft: #dff4fa;
+  --rs-bg: #f5f9fd;
+  --rs-surface: #ffffff;
+  --rs-text: #132b45;
+  --rs-muted: #64748b;
+  --rs-muted-strong: #51677d;
+  --rs-success: #15803d;
+  --rs-success-soft: #e8f6ee;
+  --rs-danger: #dc2626;
+  --rs-danger-soft: #fdecec;
+  --rs-warning: #a35a06;
+  --rs-warning-soft: #fdf1df;
+  --rs-info: #0b6f8f;
+  --rs-info-soft: #e4f5fa;
+  --rs-border: #e2eaf2;
+  --rs-border-strong: #cbd9e7;
+  --rs-line: #edf2f8;
+
+  /* Navegación */
+  --rs-nav-text: #b8cbe0;
+  --rs-nav-muted: #7e97ae;
+  --rs-nav-hover: #eaf6ff;
+
+  /* Tipografía */
+  --rs-font-sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --rs-font-mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
+
+  --rs-fs-2xs: 0.6875rem;
+  --rs-fs-xs: 0.75rem;
+  --rs-fs-sm: 0.8125rem;
+  --rs-fs-base: 0.9375rem;
+  --rs-fs-md: 1rem;
+  --rs-fs-lg: 1.125rem;
+  --rs-fs-xl: 1.3125rem;
+  --rs-fs-2xl: 1.625rem;
+  --rs-fs-3xl: clamp(1.75rem, 2.4vw, 2.125rem);
+
+  --rs-lh-tight: 1.2;
+  --rs-lh-base: 1.55;
+
+  /* Espaciado (escala 4 px) */
+  --rs-space-1: 0.25rem;
+  --rs-space-2: 0.5rem;
+  --rs-space-3: 0.75rem;
+  --rs-space-4: 1rem;
+  --rs-space-5: 1.25rem;
+  --rs-space-6: 1.5rem;
+  --rs-space-7: 1.75rem;
+  --rs-space-8: 2rem;
+  --rs-space-10: 2.5rem;
+  --rs-space-12: 3rem;
+
+  /* Radios */
+  --rs-radius-xs: 4px;
+  --rs-radius-sm: 6px;
+  --rs-radius-md: 10px;
+  --rs-radius-lg: 14px;
+  --rs-radius-pill: 999px;
+
+  /* Sombras */
+  --rs-shadow-xs: 0 1px 2px rgba(19, 43, 69, 0.05);
+  --rs-shadow-sm: 0 6px 18px rgba(19, 43, 69, 0.05);
+  --rs-shadow-md: 0 16px 40px rgba(19, 43, 69, 0.1);
+  --rs-shadow-focus: 0 0 0 3px rgba(29, 95, 191, 0.2);
+
+  /* Controles */
+  --rs-control-sm: 36px;
+  --rs-control-md: 42px;
+  --rs-control-lg: 48px;
+
+  /* Estructura */
+  --rs-sidebar-width: 268px;
+  --rs-sidebar-collapsed: 82px;
+  --rs-header-height: 68px;
+  --rs-content-max: 1560px;
+
+  /* Movimiento */
+  --rs-transition-fast: 150ms ease;
+  --rs-transition-base: 220ms ease;
+
+  /* Compatibilidad con Bootstrap */
+  --bs-body-font-family: var(--rs-font-sans);
+  --bs-body-font-size: var(--rs-fs-base);
+  --bs-body-line-height: var(--rs-lh-base);
+  --bs-body-color: var(--rs-text);
+  --bs-body-bg: var(--rs-bg);
+  --bs-primary: var(--rs-primary);
+  --bs-primary-rgb: 29, 95, 191;
+  --bs-link-color: var(--rs-primary);
+  --bs-link-hover-color: var(--rs-primary-strong);
+  --bs-border-color: var(--rs-border);
+  --bs-border-radius: var(--rs-radius-sm);
+  --bs-border-radius-sm: var(--rs-radius-xs);
+  --bs-border-radius-lg: var(--rs-radius-md);
+  --bs-secondary-color: var(--rs-muted);
+  --bs-tertiary-bg: var(--rs-bg);
+  --bs-focus-ring-color: rgba(29, 95, 191, 0.2);
+  --bs-focus-ring-width: 3px;
+}

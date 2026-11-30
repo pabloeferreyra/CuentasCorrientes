@@ -1,59 +1,90 @@
-﻿@model IEnumerable<Movements>
+@model IEnumerable<Movements>
+@{
+    var movements = Model?.ToList() ?? new List<Movements>();
+    var totalDebit = movements.Where(movement => movement.Amount > 0).Sum(movement => movement.Amount);
+    var totalCredit = movements.Where(movement => movement.Amount < 0).Sum(movement => movement.Amount);
+    var isAdmin = User.IsInRole("Administrador");
+}
 
-<table class="table" id="movementsTable">
-    <thead>
-        <tr>
-            
-            <th>Fecha</th>
-            <th>Descripcion</th>
-            <th>Debe</th>
-            <th>Haber</th>
-            @if (User.IsInRole("Administrador"))
-            {
-                <th class="no-print">Usuario</th>
-                <th class="no-print">Acciones</th>
-            }
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var movement in Model)
-        {
+@if (!movements.Any())
+{
+    <div class="empty-state">
+        <span class="empty-state__icon"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+        <h3 class="empty-state__title">Esta cuenta todavía no tiene movimientos</h3>
+        <p class="empty-state__text">Registrá el primer movimiento con el botón «Agregar movimiento».</p>
+    </div>
+}
+else
+{
+    <table class="table data-table data-table--wide mb-0" id="movementsTable">
+        <caption class="visually-hidden">Movimientos de la cuenta corriente: debe, haber y comprobante</caption>
+        <thead>
             <tr>
-                
-                <td>@movement.Date.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))</td>
-                <td>@movement.Description</td>
-                @if(movement.Amount > 0)
+                <th scope="col">Fecha</th>
+                <th scope="col">Descripción</th>
+                <th scope="col" class="text-end">Debe</th>
+                <th scope="col" class="text-end">Haber</th>
+                <th scope="col" class="no-print">Comprobante</th>
+                @if (isAdmin)
                 {
-                    <td>@CurrencyFormatting.Format(movement.Amount)</td>
-                    <td></td>
+                    <th scope="col" class="no-print">Usuario</th>
+                    <th scope="col" class="no-print"><span class="visually-hidden">Acciones</span></th>
                 }
-                else
-                {
-                    <td></td>
-                    <td style="background-color: #bb2d3b; color:white;">@CurrencyFormatting.Format(movement.Amount)</td>
-                }
-                <td class="no-print">
-                    <div class="btn-group no-print" role="group">
-                    
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movement in movements)
+            {
+                <tr class="@(movement.Amount < 0 ? "row-debit" : string.Empty)">
+                    <td class="movement-date">@movement.Date.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))</td>
+                    <td class="movement-description">@(string.IsNullOrWhiteSpace(movement.Description) ? "Sin descripción" : movement.Description)</td>
+                    @if (movement.Amount > 0)
+                    {
+                        <td class="text-end"><span class="movement-amount movement-amount--debit">@CurrencyFormatting.Format(movement.Amount)</span></td>
+                        <td></td>
+                    }
+                    else
+                    {
+                        <td></td>
+                        <td class="text-end"><span class="movement-amount movement-amount--credit">@CurrencyFormatting.Format(movement.Amount)</span></td>
+                    }
+                    <td class="movement-receipt no-print">
                         @if (movement.Amount > 0)
                         {
-                            <a type="button" class="btn btn-outline-secondary" id="printForm-@movement.Id" method="post" asp-action="ManualPrint" asp-route-id="@movement.Id"> <i class="bi bi-printer me-1"></i> Imprimir recibo</a>
+                            <a class="btn btn-light btn-sm" asp-action="ManualPrint" asp-route-id="@movement.Id"
+                               aria-label="Imprimir comprobante del @movement.Date.ToString("dd/MM/yyyy")">
+                                <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+                            </a>
                         }
-                    </div>
-                </td>
-                @if (User.IsInRole("Administrador"))
-                {
-                    <td class="no-print">@movement.CreatedByUserId</td>
-                    <td class="no-print">
-                        <div class="btn-group no-print" role="group">
-                        <button type="button" class="btn btn-danger" onclick="showDeleteConfirmation(@movement.Id, @ViewBag.CurrentAccountId)"><i class="bi bi-x me-1"></i> Eliminar</button>
-                            <form id="deleteForm-@movement.Id" method="post" asp-action="Delete" asp-route-id="@movement.Id" style="display:none;">
-                                @Html.AntiForgeryToken()
-                            </form>
-                        </div>
+                        else
+                        {
+                            <span aria-hidden="true">—</span>
+                        }
                     </td>
-                }
-            </tr>   
-        }
-    </tbody>
-</table>
+                    @if (isAdmin)
+                    {
+                        <td class="cell-mono no-print">@movement.CreatedByUserId</td>
+                        <td class="no-print">
+                            <div class="table-actions">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="showDeleteConfirmation(@movement.Id, @movement.CurrentAccountId)">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                                </button>
+                                <form id="deleteForm-@movement.Id" method="post" asp-action="Delete" asp-route-id="@movement.Id" style="display:none;">
+                                    @Html.AntiForgeryToken()
+                                </form>
+                            </div>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="2" class="text-end">Totales</th>
+                <td class="text-end"><span class="movement-amount movement-amount--debit">@CurrencyFormatting.Format(totalDebit)</span></td>
+                <td class="text-end"><span class="movement-amount movement-amount--credit">@CurrencyFormatting.Format(totalCredit)</span></td>
+                <td class="no-print" colspan="@(isAdmin ? 3 : 1)"></td>
+            </tr>
+        </tfoot>
+    </table>
+}

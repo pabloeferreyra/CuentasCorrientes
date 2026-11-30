@@ -1,32 +1,58 @@
-﻿@model IEnumerable<Balance>
-<table class="table" id="balanceTable">
-	<thead>
-		<tr>
-			<th>Fecha</th>
-			<th>Descripcion</th>
-			<th>Cliente</th>
-			<th>Debe</th>
-			<th>Haber</th>
-		</tr>
-	</thead>
-	<tbody>
-		@foreach (var item in Model)
-		{
-			<tr>
-				<td>@item.Date.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))</td>
-				<td>@item.Description</td>
-				<td>@($"{item.Name} {item.Surname}")</td>
-				@if(item.Amount > 0)
-				{
-					<td>@CurrencyFormatting.Format(item.Amount.Value)</td>
-					<td></td>
-				}
-				else
-				{
-					<td></td>
-					<td style="background-color: #bb2d3b; color:white;">@CurrencyFormatting.Format(item.Amount.Value)</td>
-				}
-			</tr>   
-		}
-	</tbody>
-</table>
+@model IEnumerable<Balance>
+@{
+    var balances = Model?.ToList() ?? new List<Balance>();
+    var totalDebit = balances.Where(item => (item.Amount ?? 0) > 0).Sum(item => item.Amount ?? 0);
+    var totalCredit = balances.Where(item => (item.Amount ?? 0) < 0).Sum(item => item.Amount ?? 0);
+}
+
+@if (!balances.Any())
+{
+    <div class="empty-state">
+        <span class="empty-state__icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+        <h3 class="empty-state__title">No hay movimientos en el período seleccionado</h3>
+        <p class="empty-state__text">Probá con otro año o mes para consultar el balance.</p>
+    </div>
+}
+else
+{
+    <table class="table data-table data-table--wide mb-0" id="balanceTable">
+        <caption class="visually-hidden">Balance del período con debe y haber por movimiento</caption>
+        <thead>
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Cliente</th>
+                <th scope="col" class="text-end">Debe</th>
+                <th scope="col" class="text-end">Haber</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in balances)
+            {
+                var amount = item.Amount ?? 0;
+                <tr class="@(amount < 0 ? "row-debit" : string.Empty)">
+                    <td class="movement-date">@item.Date.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))</td>
+                    <td class="movement-description">@(string.IsNullOrWhiteSpace(item.Description) ? "Sin descripción" : item.Description)</td>
+                    <td>@($"{item.Surname} {item.Name}".Trim())</td>
+                    @if (amount > 0)
+                    {
+                        <td class="text-end"><span class="movement-amount movement-amount--debit">@CurrencyFormatting.Format(amount)</span></td>
+                        <td></td>
+                    }
+                    else
+                    {
+                        <td></td>
+                        <td class="text-end"><span class="movement-amount movement-amount--credit">@CurrencyFormatting.Format(amount)</span></td>
+                    }
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="3" class="text-end">Totales</th>
+                <td class="text-end"><span class="movement-amount movement-amount--debit">@CurrencyFormatting.Format(totalDebit)</span></td>
+                <td class="text-end"><span class="movement-amount movement-amount--credit">@CurrencyFormatting.Format(totalCredit)</span></td>
+            </tr>
+        </tfoot>
+    </table>
+}

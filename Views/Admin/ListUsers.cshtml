@@ -1,64 +1,92 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @model IEnumerable<IdentityUser>
 @{
-
-    ViewData["Title"] = "All Users";
+    ViewData["Title"] = "Usuarios";
+    var users = Model?.ToList() ?? new List<IdentityUser>();
 }
 
-<h1>All Users</h1>
+<section>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Administración</p>
+            <h1 class="page-title">Usuarios</h1>
+            <p class="page-subtitle">Administrá las cuentas de acceso, sus roles y permisos.</p>
+        </div>
+        <div class="page-actions">
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario
+            </a>
+        </div>
+    </header>
 
-@if (Model.Any())
-{
-    <a asp-area="Identity" asp-page="/Account/Register"
-       class="btn btn-primary mb-3" style="width:auto">
-        Add new User
-    </a>
-    foreach (var user in Model)
+    <div class="admin-summary">
+        <div class="admin-summary__item">
+            <span class="admin-summary__label">Usuarios registrados</span>
+            <span class="admin-summary__value">@users.Count</span>
+        </div>
+    </div>
+
+    @if (users.Any())
     {
-        <div class="card mb-3">
-            <div class="card-header">
-                User Id: @user.Id
-            </div>
-
-            <div class="card-body">
-                <h5 class="card-title">@user.UserName</h5>
-            </div>
-            <div class="card-footer">
-                <form asp-action="DeleteUser" asp-route-id="@user.Id" method="post">
-                    <a asp-action="EditUser" asp-controller="Admin" asp-route-id="@user.Id"
-                       class="btn btn-outline-primary">Edit</a>
-                    <span id="confirmDeleteSpan_@user.Id" style="display:none">
-                        <span>Are you sure you want to delete?</span>
-                        <button type="submit" class="btn btn-danger">Yes</button>
-                        <a href="#" class="btn btn-primary"
-                           onclick="confirmDelete('@user.Id', false)">No</a>
-                    </span>
-                    <span id="deleteSpan_@user.Id">
-                        <a href="#" class="btn btn-danger"
-                           onclick="confirmDelete('@user.Id', true)">Delete</a>
-                    </span>
-                </form>
+        <div class="table-shell">
+            <div class="table-responsive">
+                <table class="table data-table mb-0">
+                    <caption class="visually-hidden">Usuarios registrados en el sistema</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Correo electrónico</th>
+                            <th scope="col">Identificador</th>
+                            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in users)
+                        {
+                            <tr>
+                                <td class="cell-title">@user.UserName</td>
+                                <td>@(string.IsNullOrWhiteSpace(user.Email) ? "Sin correo" : user.Email)</td>
+                                <td class="cell-mono">@user.Id</td>
+                                <td>
+                                    <form asp-action="DeleteUser" asp-route-id="@user.Id" method="post" class="confirm-delete">
+                                        <div class="table-actions">
+                                            <a asp-action="EditUser" asp-controller="Admin" asp-route-id="@user.Id" class="btn btn-light btn-sm">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                                            </a>
+                                            <span id="deleteSpan_@user.Id">
+                                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmDelete('@user.Id', true)">
+                                                    <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                                                </button>
+                                            </span>
+                                            <span id="confirmDeleteSpan_@user.Id" style="display:none">
+                                                <span class="text-danger small">¿Confirmás la eliminación?</span>
+                                                <button type="submit" class="btn btn-danger btn-sm">Sí, eliminar</button>
+                                                <button type="button" class="btn btn-light btn-sm" onclick="confirmDelete('@user.Id', false)">No</button>
+                                            </span>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     }
-}
-else
-{
-    <div class="card">
-        <div class="card-header">
-            no users created yet
+    else
+    {
+        <div class="surface-card">
+            <div class="empty-state">
+                <span class="empty-state__icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                <h2 class="empty-state__title">Todavía no hay usuarios registrados</h2>
+                <p class="empty-state__text">Creá el primer usuario para que pueda acceder al sistema.</p>
+                <a class="btn btn-primary empty-state__action" asp-area="Identity" asp-page="/Account/Register">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario
+                </a>
+            </div>
         </div>
-        <div class="card-body">
-            <h5 class="card-title">
-                Use the button below to create a user
-            </h5>
-            <a class="btn btn-primary" style="width: auto"
-               asp-area="Identity" asp-page="/Account/Register">
-                Add new user
-            </a>
-        </div>
-    </div>
-}
+    }
+</section>
 
 @section Scripts {
     <script src="~/js/Users.js"></script>

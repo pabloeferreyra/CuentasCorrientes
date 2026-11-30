@@ -16,7 +16,7 @@ public class CurrentAccountController(LoggerService loggerService,
         ViewBag.Clients = clients.Select(c => new SelectListItem
         {
             Value = c.Id.ToString(),
-            Text = c.Name
+            Text = $"{c.Surname}, {c.Name}"
         }).ToList();
 
         List<CurrentAccounts> currentAccounts = await get.GetAllCurrentAccounts();
@@ -28,8 +28,8 @@ public class CurrentAccountController(LoggerService loggerService,
         };
         ViewBag.SortOrder = sortOrder;
         if (Request.Headers.XRequestedWith == "XMLHttpRequest")
-            return PartialView("_CurrentAccountTable", currentAccounts);
-        return View(currentAccounts);
+            return PartialView("CurrentAccount/_CurrentAccountTable", currentAccounts);
+        return View("~/Views/Shared/CurrentAccount/Index.cshtml", currentAccounts);
     }
 
     public async Task<ActionResult> Details(int id)
@@ -75,6 +75,14 @@ public class CurrentAccountController(LoggerService loggerService,
             loggerService.Log($"CurrentAccount with ID {id} not found.");
             return NotFound();
         }
+
+        List<Client> clients = await getClient.GetAllClients();
+        ViewBag.Clients = clients.Select(c => new SelectListItem
+        {
+            Value = c.Id.ToString(),
+            Text = $"{c.Surname}, {c.Name}"
+        }).ToList();
+
         return View(currentAccount);
     }
 
@@ -136,6 +144,6 @@ public class CurrentAccountController(LoggerService loggerService,
             loggerService.Log($"No CurrentAccounts found for Client ID {clientId}.");
             return NotFound();
         }
-        return View(currentAccounts);
+        return View("~/Views/Shared/CurrentAccount/Index.cshtml", currentAccounts);
     }
 }
